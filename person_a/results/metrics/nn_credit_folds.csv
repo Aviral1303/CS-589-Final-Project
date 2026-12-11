@@ -1,101 +1,121 @@
 dataset,algorithm,configuration,fold,accuracy,f1_score,seed
 credit,neural_network,"hidden=[16] lambda=0.0",1,0.87879,0.87778,589
-credit,neural_network,"hidden=[16] lambda=0.0",2,0.78788,0.78472,589
-credit,neural_network,"hidden=[16] lambda=0.0",3,0.89394,0.89091,589
-credit,neural_network,"hidden=[16] lambda=0.0",4,0.86364,0.86105,589
-credit,neural_network,"hidden=[16] lambda=0.0",5,0.72727,0.72627,589
-credit,neural_network,"hidden=[16] lambda=0.0",6,0.78788,0.78710,589
-credit,neural_network,"hidden=[16] lambda=0.0",7,0.80000,0.79924,589
-credit,neural_network,"hidden=[16] lambda=0.0",8,0.84375,0.83806,589
-credit,neural_network,"hidden=[16] lambda=0.0",9,0.81250,0.80781,589
-credit,neural_network,"hidden=[16] lambda=0.0",10,0.87500,0.87187,589
-credit,neural_network,"hidden=[32] lambda=0.0",1,0.87879,0.87834,589
-credit,neural_network,"hidden=[32] lambda=0.0",2,0.72727,0.72500,589
-credit,neural_network,"hidden=[32] lambda=0.0",3,0.89394,0.88966,589
-credit,neural_network,"hidden=[32] lambda=0.0",4,0.84848,0.84492,589
-credit,neural_network,"hidden=[32] lambda=0.0",5,0.78788,0.78768,589
-credit,neural_network,"hidden=[32] lambda=0.0",6,0.78788,0.78788,589
-credit,neural_network,"hidden=[32] lambda=0.0",7,0.78462,0.78416,589
-credit,neural_network,"hidden=[32] lambda=0.0",8,0.81250,0.80952,589
-credit,neural_network,"hidden=[32] lambda=0.0",9,0.90625,0.90476,589
-credit,neural_network,"hidden=[32] lambda=0.0",10,0.87500,0.87187,589
-credit,neural_network,"hidden=[64] lambda=0.0",1,0.87879,0.87778,589
-credit,neural_network,"hidden=[64] lambda=0.0",2,0.77273,0.77014,589
-credit,neural_network,"hidden=[64] lambda=0.0",3,0.89394,0.89091,589
-credit,neural_network,"hidden=[64] lambda=0.0",4,0.87879,0.87698,589
-credit,neural_network,"hidden=[64] lambda=0.0",5,0.77273,0.77268,589
-credit,neural_network,"hidden=[64] lambda=0.0",6,0.77273,0.77268,589
-credit,neural_network,"hidden=[64] lambda=0.0",7,0.81538,0.81429,589
-credit,neural_network,"hidden=[64] lambda=0.0",8,0.84375,0.84127,589
-credit,neural_network,"hidden=[64] lambda=0.0",9,0.84375,0.84314,589
-credit,neural_network,"hidden=[64] lambda=0.0",10,0.82812,0.82289,589
+credit,neural_network,"hidden=[16] lambda=0.0",2,0.84848,0.84722,589
+credit,neural_network,"hidden=[16] lambda=0.0",3,0.90909,0.90774,589
+credit,neural_network,"hidden=[16] lambda=0.0",4,0.81818,0.81547,589
+credit,neural_network,"hidden=[16] lambda=0.0",5,0.77273,0.77226,589
+credit,neural_network,"hidden=[16] lambda=0.0",6,0.86364,0.86285,589
+credit,neural_network,"hidden=[16] lambda=0.0",7,0.81538,0.80994,589
+credit,neural_network,"hidden=[16] lambda=0.0",8,0.81250,0.80781,589
+credit,neural_network,"hidden=[16] lambda=0.0",9,0.87500,0.87488,589
+credit,neural_network,"hidden=[16] lambda=0.0",10,0.92188,0.92030,589
+credit,neural_network,"hidden=[32] lambda=0.0",1,0.87879,0.87778,589
+credit,neural_network,"hidden=[32] lambda=0.0",2,0.83333,0.83144,589
+credit,neural_network,"hidden=[32] lambda=0.0",3,0.90909,0.90774,589
+credit,neural_network,"hidden=[32] lambda=0.0",4,0.83333,0.83018,589
+credit,neural_network,"hidden=[32] lambda=0.0",5,0.80303,0.80262,589
+credit,neural_network,"hidden=[32] lambda=0.0",6,0.80303,0.80299,589
+credit,neural_network,"hidden=[32] lambda=0.0",7,0.81538,0.80994,589
+credit,neural_network,"hidden=[32] lambda=0.0",8,0.85938,0.85767,589
+credit,neural_network,"hidden=[32] lambda=0.0",9,0.87500,0.87488,589
+credit,neural_network,"hidden=[32] lambda=0.0",10,0.90625,0.90476,589
+credit,neural_network,"hidden=[64] lambda=0.0",1,0.84848,0.84623,589
+credit,neural_network,"hidden=[64] lambda=0.0",2,0.83333,0.83144,589
+credit,neural_network,"hidden=[64] lambda=0.0",3,0.89394,0.89273,589
+credit,neural_network,"hidden=[64] lambda=0.0",4,0.83333,0.83018,589
+credit,neural_network,"hidden=[64] lambda=0.0",5,0.80303,0.80299,589
+credit,neural_network,"hidden=[64] lambda=0.0",6,0.80303,0.80299,589
+credit,neural_network,"hidden=[64] lambda=0.0",7,0.80000,0.79027,589
+credit,neural_network,"hidden=[64] lambda=0.0",8,0.82812,0.82604,589
+credit,neural_network,"hidden=[64] lambda=0.0",9,0.85938,0.85907,589
+credit,neural_network,"hidden=[64] lambda=0.0",10,0.85938,0.85654,589
 credit,neural_network,"hidden=[32, 16] lambda=0.0",1,0.86364,0.86208,589
-credit,neural_network,"hidden=[32, 16] lambda=0.0",2,0.75758,0.75396,589
-credit,neural_network,"hidden=[32, 16] lambda=0.0",3,0.89394,0.88966,589
-credit,neural_network,"hidden=[32, 16] lambda=0.0",4,0.78788,0.78289,589
-credit,neural_network,"hidden=[32, 16] lambda=0.0",5,0.78788,0.78788,589
-credit,neural_network,"hidden=[32, 16] lambda=0.0",6,0.80303,0.80262,589
-credit,neural_network,"hidden=[32, 16] lambda=0.0",7,0.81538,0.81499,589
-credit,neural_network,"hidden=[32, 16] lambda=0.0",8,0.87500,0.87187,589
-credit,neural_network,"hidden=[32, 16] lambda=0.0",9,0.87500,0.87302,589
-credit,neural_network,"hidden=[32, 16] lambda=0.0",10,0.87500,0.87302,589
-credit,neural_network,"hidden=[32] lambda=0.1",1,0.87879,0.87834,589
-credit,neural_network,"hidden=[32] lambda=0.1",2,0.77273,0.77226,589
-credit,neural_network,"hidden=[32] lambda=0.1",3,0.89394,0.88966,589
-credit,neural_network,"hidden=[32] lambda=0.1",4,0.84848,0.84623,589
-credit,neural_network,"hidden=[32] lambda=0.1",5,0.80303,0.80262,589
+credit,neural_network,"hidden=[32, 16] lambda=0.0",2,0.81818,0.81391,589
+credit,neural_network,"hidden=[32, 16] lambda=0.0",3,0.87879,0.87778,589
+credit,neural_network,"hidden=[32, 16] lambda=0.0",4,0.86364,0.86105,589
+credit,neural_network,"hidden=[32, 16] lambda=0.0",5,0.83333,0.83330,589
+credit,neural_network,"hidden=[32, 16] lambda=0.0",6,0.83333,0.83330,589
+credit,neural_network,"hidden=[32, 16] lambda=0.0",7,0.83077,0.82480,589
+credit,neural_network,"hidden=[32, 16] lambda=0.0",8,0.85938,0.85654,589
+credit,neural_network,"hidden=[32, 16] lambda=0.0",9,0.87500,0.87451,589
+credit,neural_network,"hidden=[32, 16] lambda=0.0",10,0.89062,0.88930,589
+credit,neural_network,"hidden=[32] lambda=0.1",1,0.86364,0.86208,589
+credit,neural_network,"hidden=[32] lambda=0.1",2,0.83333,0.83144,589
+credit,neural_network,"hidden=[32] lambda=0.1",3,0.90909,0.90833,589
+credit,neural_network,"hidden=[32] lambda=0.1",4,0.86364,0.86105,589
+credit,neural_network,"hidden=[32] lambda=0.1",5,0.80303,0.80299,589
 credit,neural_network,"hidden=[32] lambda=0.1",6,0.80303,0.80299,589
-credit,neural_network,"hidden=[32] lambda=0.1",7,0.83077,0.82817,589
-credit,neural_network,"hidden=[32] lambda=0.1",8,0.82812,0.82289,589
-credit,neural_network,"hidden=[32] lambda=0.1",9,0.84375,0.83806,589
-credit,neural_network,"hidden=[32] lambda=0.1",10,0.89062,0.88930,589
-credit,neural_network,"hidden=[64] lambda=0.1",1,0.89394,0.89333,589
-credit,neural_network,"hidden=[64] lambda=0.1",2,0.80303,0.80262,589
-credit,neural_network,"hidden=[64] lambda=0.1",3,0.90909,0.90598,589
-credit,neural_network,"hidden=[64] lambda=0.1",4,0.83333,0.83018,589
-credit,neural_network,"hidden=[64] lambda=0.1",5,0.80303,0.80299,589
-credit,neural_network,"hidden=[64] lambda=0.1",6,0.77273,0.77268,589
-credit,neural_network,"hidden=[64] lambda=0.1",7,0.81538,0.81429,589
-credit,neural_network,"hidden=[64] lambda=0.1",8,0.84375,0.83984,589
-credit,neural_network,"hidden=[64] lambda=0.1",9,0.85938,0.85654,589
-credit,neural_network,"hidden=[64] lambda=0.1",10,0.85938,0.85654,589
-credit,neural_network,"hidden=[32, 16] lambda=0.1",1,0.78788,0.78768,589
-credit,neural_network,"hidden=[32, 16] lambda=0.1",2,0.78788,0.78768,589
-credit,neural_network,"hidden=[32, 16] lambda=0.1",3,0.90909,0.90598,589
-credit,neural_network,"hidden=[32, 16] lambda=0.1",4,0.80303,0.79930,589
-credit,neural_network,"hidden=[32, 16] lambda=0.1",5,0.84848,0.84848,589
-credit,neural_network,"hidden=[32, 16] lambda=0.1",6,0.83333,0.83299,589
-credit,neural_network,"hidden=[32, 16] lambda=0.1",7,0.83077,0.83013,589
-credit,neural_network,"hidden=[32, 16] lambda=0.1",8,0.85938,0.85509,589
-credit,neural_network,"hidden=[32, 16] lambda=0.1",9,0.78125,0.77026,589
-credit,neural_network,"hidden=[32, 16] lambda=0.1",10,0.89062,0.88930,589
-credit,neural_network,"hidden=[32] lambda=1.0",1,0.87879,0.87834,589
-credit,neural_network,"hidden=[32] lambda=1.0",2,0.87879,0.87868,589
-credit,neural_network,"hidden=[32] lambda=1.0",3,0.84848,0.83902,589
-credit,neural_network,"hidden=[32] lambda=1.0",4,0.89394,0.89193,589
-credit,neural_network,"hidden=[32] lambda=1.0",5,0.80303,0.80189,589
-credit,neural_network,"hidden=[32] lambda=1.0",6,0.83333,0.83330,589
-credit,neural_network,"hidden=[32] lambda=1.0",7,0.84615,0.84315,589
-credit,neural_network,"hidden=[32] lambda=1.0",8,0.78125,0.77026,589
-credit,neural_network,"hidden=[32] lambda=1.0",9,0.85938,0.85851,589
+credit,neural_network,"hidden=[32] lambda=0.1",7,0.81538,0.80769,589
+credit,neural_network,"hidden=[32] lambda=0.1",8,0.79688,0.79563,589
+credit,neural_network,"hidden=[32] lambda=0.1",9,0.89062,0.89060,589
+credit,neural_network,"hidden=[32] lambda=0.1",10,0.95312,0.95256,589
+credit,neural_network,"hidden=[64] lambda=0.1",1,0.87879,0.87778,589
+credit,neural_network,"hidden=[64] lambda=0.1",2,0.86364,0.86208,589
+credit,neural_network,"hidden=[64] lambda=0.1",3,0.90909,0.90774,589
+credit,neural_network,"hidden=[64] lambda=0.1",4,0.81818,0.81197,589
+credit,neural_network,"hidden=[64] lambda=0.1",5,0.83333,0.83299,589
+credit,neural_network,"hidden=[64] lambda=0.1",6,0.81818,0.81818,589
+credit,neural_network,"hidden=[64] lambda=0.1",7,0.80000,0.79027,589
+credit,neural_network,"hidden=[64] lambda=0.1",8,0.81250,0.81084,589
+credit,neural_network,"hidden=[64] lambda=0.1",9,0.85938,0.85907,589
+credit,neural_network,"hidden=[64] lambda=0.1",10,0.90625,0.90476,589
+credit,neural_network,"hidden=[32, 16] lambda=0.1",1,0.87879,0.87778,589
+credit,neural_network,"hidden=[32, 16] lambda=0.1",2,0.84848,0.84623,589
+credit,neural_network,"hidden=[32, 16] lambda=0.1",3,0.87879,0.87834,589
+credit,neural_network,"hidden=[32, 16] lambda=0.1",4,0.80303,0.79740,589
+credit,neural_network,"hidden=[32, 16] lambda=0.1",5,0.80303,0.80262,589
+credit,neural_network,"hidden=[32, 16] lambda=0.1",6,0.81818,0.81801,589
+credit,neural_network,"hidden=[32, 16] lambda=0.1",7,0.83077,0.82254,589
+credit,neural_network,"hidden=[32, 16] lambda=0.1",8,0.79688,0.79278,589
+credit,neural_network,"hidden=[32, 16] lambda=0.1",9,0.87500,0.87500,589
+credit,neural_network,"hidden=[32, 16] lambda=0.1",10,0.92188,0.92140,589
+credit,neural_network,"hidden=[32] lambda=1.0",1,0.89394,0.89333,589
+credit,neural_network,"hidden=[32] lambda=1.0",2,0.87879,0.87778,589
+credit,neural_network,"hidden=[32] lambda=1.0",3,0.89394,0.89273,589
+credit,neural_network,"hidden=[32] lambda=1.0",4,0.89394,0.89333,589
+credit,neural_network,"hidden=[32] lambda=1.0",5,0.78788,0.78710,589
+credit,neural_network,"hidden=[32] lambda=1.0",6,0.81818,0.81801,589
+credit,neural_network,"hidden=[32] lambda=1.0",7,0.83077,0.82817,589
+credit,neural_network,"hidden=[32] lambda=1.0",8,0.81250,0.80952,589
+credit,neural_network,"hidden=[32] lambda=1.0",9,0.87500,0.87500,589
 credit,neural_network,"hidden=[32] lambda=1.0",10,0.87500,0.87500,589
 credit,neural_network,"hidden=[16] lambda=1.0",1,0.89394,0.89333,589
-credit,neural_network,"hidden=[16] lambda=1.0",2,0.87879,0.87868,589
-credit,neural_network,"hidden=[16] lambda=1.0",3,0.84848,0.84135,589
-credit,neural_network,"hidden=[16] lambda=1.0",4,0.89394,0.89193,589
-credit,neural_network,"hidden=[16] lambda=1.0",5,0.80303,0.80189,589
+credit,neural_network,"hidden=[16] lambda=1.0",2,0.89394,0.89333,589
+credit,neural_network,"hidden=[16] lambda=1.0",3,0.90909,0.90774,589
+credit,neural_network,"hidden=[16] lambda=1.0",4,0.89394,0.89333,589
+credit,neural_network,"hidden=[16] lambda=1.0",5,0.78788,0.78710,589
 credit,neural_network,"hidden=[16] lambda=1.0",6,0.81818,0.81801,589
-credit,neural_network,"hidden=[16] lambda=1.0",7,0.84615,0.84162,589
-credit,neural_network,"hidden=[16] lambda=1.0",8,0.78125,0.77026,589
-credit,neural_network,"hidden=[16] lambda=1.0",9,0.87500,0.87389,589
-credit,neural_network,"hidden=[16] lambda=1.0",10,0.87500,0.87500,589
-credit,neural_network,"hidden=[32] lambda=3.0",1,0.89394,0.89372,589
-credit,neural_network,"hidden=[32] lambda=3.0",2,0.86364,0.86361,589
-credit,neural_network,"hidden=[32] lambda=3.0",3,0.84848,0.83902,589
-credit,neural_network,"hidden=[32] lambda=3.0",4,0.87879,0.87594,589
+credit,neural_network,"hidden=[16] lambda=1.0",7,0.83077,0.82817,589
+credit,neural_network,"hidden=[16] lambda=1.0",8,0.81250,0.80952,589
+credit,neural_network,"hidden=[16] lambda=1.0",9,0.87500,0.87500,589
+credit,neural_network,"hidden=[16] lambda=1.0",10,0.89062,0.89060,589
+credit,neural_network,"hidden=[32] lambda=3.0",1,0.89394,0.89333,589
+credit,neural_network,"hidden=[32] lambda=3.0",2,0.86364,0.86285,589
+credit,neural_network,"hidden=[32] lambda=3.0",3,0.90909,0.90833,589
+credit,neural_network,"hidden=[32] lambda=3.0",4,0.90909,0.90876,589
 credit,neural_network,"hidden=[32] lambda=3.0",5,0.80303,0.80189,589
-credit,neural_network,"hidden=[32] lambda=3.0",6,0.83333,0.83330,589
-credit,neural_network,"hidden=[32] lambda=3.0",7,0.86154,0.86035,589
-credit,neural_network,"hidden=[32] lambda=3.0",8,0.75000,0.73333,589
-credit,neural_network,"hidden=[32] lambda=3.0",9,0.82812,0.82289,589
+credit,neural_network,"hidden=[32] lambda=3.0",6,0.83333,0.83299,589
+credit,neural_network,"hidden=[32] lambda=3.0",7,0.84615,0.84435,589
+credit,neural_network,"hidden=[32] lambda=3.0",8,0.84375,0.84314,589
+credit,neural_network,"hidden=[32] lambda=3.0",9,0.87500,0.87500,589
 credit,neural_network,"hidden=[32] lambda=3.0",10,0.87500,0.87500,589
+credit,neural_network,"hidden=[32] lambda=5.0",1,0.87879,0.87834,589
+credit,neural_network,"hidden=[32] lambda=5.0",2,0.87879,0.87778,589
+credit,neural_network,"hidden=[32] lambda=5.0",3,0.90909,0.90833,589
+credit,neural_network,"hidden=[32] lambda=5.0",4,0.90909,0.90876,589
+credit,neural_network,"hidden=[32] lambda=5.0",5,0.80303,0.80189,589
+credit,neural_network,"hidden=[32] lambda=5.0",6,0.83333,0.83299,589
+credit,neural_network,"hidden=[32] lambda=5.0",7,0.86154,0.86035,589
+credit,neural_network,"hidden=[32] lambda=5.0",8,0.85938,0.85907,589
+credit,neural_network,"hidden=[32] lambda=5.0",9,0.87500,0.87500,589
+credit,neural_network,"hidden=[32] lambda=5.0",10,0.87500,0.87500,589
+credit,neural_network,"hidden=[32] lambda=10.0",1,0.89394,0.89372,589
+credit,neural_network,"hidden=[32] lambda=10.0",2,0.83333,0.83018,589
+credit,neural_network,"hidden=[32] lambda=10.0",3,0.89394,0.89273,589
+credit,neural_network,"hidden=[32] lambda=10.0",4,0.90909,0.90876,589
+credit,neural_network,"hidden=[32] lambda=10.0",5,0.80303,0.80189,589
+credit,neural_network,"hidden=[32] lambda=10.0",6,0.83333,0.83299,589
+credit,neural_network,"hidden=[32] lambda=10.0",7,0.86154,0.86035,589
+credit,neural_network,"hidden=[32] lambda=10.0",8,0.85938,0.85907,589
+credit,neural_network,"hidden=[32] lambda=10.0",9,0.87500,0.87500,589
+credit,neural_network,"hidden=[32] lambda=10.0",10,0.87500,0.87500,589

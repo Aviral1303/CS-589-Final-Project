@@ -1,6 +1,7 @@
 # HW4 - neural net + backprop (vectorized version)
-# (from HW4. only changes: predict() works for multiclass now, and
-# train_model() at the bottom so the ensemble can use it)
+# (from HW4. changes: predict() works for multiclass now, train() merges a
+# tiny last mini-batch into the previous one, and train_model() at the bottom
+# so the ensemble can use it)
 #
 # Notation follows lecture: thetas[l] holds the weights going INTO layer l+2,
 # one row per neuron, and column 0 of every row is that neuron's bias weight.
@@ -142,10 +143,18 @@ class NeuralNet:
         n = X.shape[0]
         rng = np.random.default_rng(seed)
 
+        # if the last batch would be tiny (e.g. n = 225 -> 7 batches of 32 + 1),
+        # merge it into the one before. otherwise a batch of 1-2 examples gets a
+        # full alpha=1 step every epoch and sometimes throws the weights off
+        starts = list(range(0, n, batch_size))
+        if len(starts) > 1 and n - starts[-1] < batch_size // 2:
+            starts.pop()
+        ends = starts[1:] + [n]
+
         for ep in range(epochs):
             order = rng.permutation(n)
-            for start in range(0, n, batch_size):
-                idx = order[start:start + batch_size]
+            for start, end in zip(starts, ends):
+                idx = order[start:end]
                 grads, _ = self.backprop(X[idx], Y[idx], n_total=n)
                 for l in range(len(self.thetas)):
                     self.thetas[l] -= alpha * grads[l]

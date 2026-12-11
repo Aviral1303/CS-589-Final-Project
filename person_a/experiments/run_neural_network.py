@@ -2,7 +2,7 @@
 # learning curve for the best one. Mostly my HW4 experiments.py and
 # learning_curve.py put together.
 #
-#   python person_a/experiments/run_neural_network.py            # all four datasets
+#   python person_a/experiments/run_neural_network.py            # all 4 datasets + cmc
 #   python person_a/experiments/run_neural_network.py credit     # just one
 
 import os
@@ -40,6 +40,8 @@ CONFIGS = [           # (hidden layers, lambda); input/output sizes get added pe
     ([32], 1.0),
     ([16], 1.0),
     ([32], 3.0),
+    ([32], 5.0),
+    ([32], 10.0),
 ]
 
 
@@ -82,11 +84,8 @@ def one_fold(args):
     return accuracy_and_f1(y[test_idx], net.predict(X_te))
 
 
-def learning_curve(name, hidden, lam):
-    # same as HW4: train a new network on the first n training examples and
-    # check J on a held-out fold.
-    # plotting J without the regularization part, otherwise with lambda > 0
-    # the penalty (divided by the small test set size) takes over the plot
+def curve_data(name):
+    # fold 1 is the test set, the other 9 folds are the training set
     X, y, is_num = load_dataset(name)
     C = len(np.unique(y))
     folds = stratified_folds(y, k=K, seed=SEED)
@@ -101,24 +100,40 @@ def learning_curve(name, hidden, lam):
     lo, hi = fit_minmax(X[train_idx], is_num)
     X_tr = apply_minmax(X[train_idx], lo, hi)
     X_te = apply_minmax(X[test_idx], lo, hi)
-    Y_tr = labels_to_Y(y[train_idx], C)
-    Y_te = labels_to_Y(y[test_idx], C)
+    return X_tr, labels_to_Y(y[train_idx], C), X_te, labels_to_Y(y[test_idx], C), C
 
-    step = max(5, len(train_idx) // 30 // 5 * 5)   # ~30 points, multiple of 5
-    ns, Js = [], []
-    for n in range(step, len(train_idx) + 1, step):
-        net = make_net(X.shape[1], hidden, lam, C, seed=SEED)
+
+def curve_point(args):
+    # J on the test set for a network trained on the first n examples.
+    # 5 runs with different seeds averaged, a single run with alpha=1 can
+    # land somewhere bad and shows up as a spike
+    name, hidden, lam, n = args
+    X_tr, Y_tr, X_te, Y_te, C = curve_data(name)
+    runs = []
+    for s in range(5):
+        net = make_net(X_tr.shape[1], hidden, lam, C, seed=SEED + s)
         net.train(X_tr[:n], Y_tr[:n], alpha=ALPHA, epochs=EPOCHS,
-                  batch_size=BATCH, seed=SEED)
-        Js.append(net.instance_costs(X_te, Y_te).mean())
-        ns.append(n)
+                  batch_size=BATCH, seed=SEED + s)
+        runs.append(net.instance_costs(X_te, Y_te).mean())
+    return np.mean(runs)
 
-    sizes = [X.shape[1]] + hidden + [1 if C == 2 else C]
+
+def learning_curve(name, hidden, lam, pool):
+    # same as HW4: train a new network on the first n training examples and
+    # check J on a held-out fold.
+    # plotting J without the regularization part, otherwise with lambda > 0
+    # the penalty (divided by the small test set size) takes over the plot
+    X_tr, _, _, _, C = curve_data(name)
+    step = max(5, len(X_tr) // 30 // 5 * 5)   # ~30 points, multiple of 5
+    ns = list(range(step, len(X_tr) + 1, step))
+    Js = pool.map(curve_point, [(name, hidden, lam, n) for n in ns])
+
+    sizes = [X_tr.shape[1]] + hidden + [1 if C == 2 else C]
     plt.figure(figsize=(7, 4.5))
     plt.plot(ns, Js, marker=".", markersize=3)
     plt.xlabel("number of training examples")
-    plt.ylabel("J on test set")
-    plt.title(f"{name}: {sizes}, lambda={lam}, alpha={ALPHA}")
+    plt.ylabel("J on test set (without regularization)")
+    plt.title(f"{name}: {sizes}, lambda={lam}, alpha={ALPHA}, avg of 5 runs")
     plt.grid(alpha=0.3)
     out = os.path.join(OUT_FIGS, f"nn_learning_curve_{name}.png")
     plt.savefig(out, dpi=150, bbox_inches="tight")
@@ -165,7 +180,7 @@ def main(name, pool):
             f.write(f"\"{hidden}\",{lam},{accs.mean():.4f},{accs.std():.4f},"
                     f"{f1s.mean():.4f},{f1s.std():.4f},{int(hidden == best[0] and lam == best[1])}\n")
 
-    print("saved", learning_curve(name, best[0], best[1]), "\n")
+    print("saved", learning_curve(name, best[0], best[1], pool), "\n")
 
 
 if __name__ == "__main__":

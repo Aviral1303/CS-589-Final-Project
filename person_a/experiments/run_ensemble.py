@@ -2,10 +2,9 @@
 # everything else). each model uses its best params for that dataset.
 #
 #   python person_a/experiments/run_ensemble.py
-#   python person_a/experiments/run_ensemble.py --nn-smoke   # 3 NNs, just to test it runs
 #
-# still need random_forest.py from B and knn.py from C (in person_b/src and
-# person_c/src), plus their best params in member_params().
+# still need random_forest.py from B (in person_b/src) and B's best params in
+# member_params(). knn comes from person_c/src/knn.py.
 
 import csv
 import importlib
@@ -24,7 +23,7 @@ for d in sorted(os.listdir(REPO)):
         sys.path.append(os.path.join(REPO, d, "src"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from data import load_dataset, stratified_folds, FILES
+from data import load_dataset, stratified_folds
 from ensemble import MajorityVoteEnsemble
 import neural_network
 from run_neural_network import K, SEED, ALPHA, EPOCHS, BATCH, accuracy_and_f1
@@ -32,7 +31,7 @@ from run_neural_network import K, SEED, ALPHA, EPOCHS, BATCH, accuracy_and_f1
 FIXED = dict(alpha=ALPHA, epochs=EPOCHS, batch=BATCH)
 
 METRICS_DIR = os.path.join(ROOT, "results", "metrics")
-SMOKE = "--nn-smoke" in sys.argv
+DATASETS = ["digits", "parkinsons", "rice", "credit"]   # EC3 is only on the 4 required ones
 
 
 def best_nn_params(dataset):
@@ -45,23 +44,19 @@ def best_nn_params(dataset):
 
 def member_params(dataset):
     nn = best_nn_params(dataset)
-    if SMOKE:
-        return [
-            ("nn_best", neural_network.train_model, nn),
-            ("nn_16", neural_network.train_model, {**FIXED, "hidden": [16], "lam": nn["lam"]}),
-            ("nn_32_16", neural_network.train_model, {**FIXED, "hidden": [32, 16], "lam": nn["lam"]}),
-        ]
     try:
         rf = importlib.import_module("random_forest")
         knn = importlib.import_module("knn")
     except ModuleNotFoundError as e:
-        raise SystemExit(f"{e}: add it to person_b/src or person_c/src (see person_a/src/ensemble.py for the "
-                         "train_model interface), or run with --nn-smoke")
-    # TODO B / C: put your best params for each dataset here
+        raise SystemExit(f"{e}: needs to be in person_b/src or person_c/src (see "
+                         "person_a/src/ensemble.py for the train_model interface)")
+    # TODO B: put your best params for each dataset here
     rf_params = {"digits": None, "parkinsons": None, "rice": None, "credit": None}[dataset]
-    knn_params = {"digits": None, "parkinsons": None, "rice": None, "credit": None}[dataset]
-    if rf_params is None or knn_params is None:
-        raise SystemExit(f"fill in Random Forest / k-NN params for {dataset} in member_params()")
+    # best k with min-max scaling (the ensemble min-max scales everything),
+    # from person_c/results/metrics/knn_<dataset>_folds.csv
+    knn_params = {"digits": {"k": 3}, "parkinsons": {"k": 1}, "rice": {"k": 49}, "credit": {"k": 7}}[dataset]
+    if rf_params is None:
+        raise SystemExit(f"fill in the Random Forest params for {dataset} in member_params()")
     # NN first since it breaks ties on digits
     return [
         ("neural_network", neural_network.train_model, nn),
@@ -91,7 +86,7 @@ def main(datasets):
     with Pool() as pool:
         rows = pool.map(run_fold, [(d, i) for d in datasets for i in range(K)])
 
-    name = "ensemble_nn_smoke" if SMOKE else "ensemble"
+    name = "ensemble"
     os.makedirs(METRICS_DIR, exist_ok=True)
     with open(os.path.join(METRICS_DIR, f"{name}_folds.csv"), "w", newline="") as f:
         w = csv.writer(f)
@@ -115,5 +110,4 @@ def main(datasets):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    main(args or list(FILES))
+    main(sys.argv[1:] or DATASETS)

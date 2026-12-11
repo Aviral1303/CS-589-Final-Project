@@ -1,4 +1,4 @@
-# CS 589 Final Project — Person A (Neural Network + EC3 ensemble)
+# CS 589 Final Project — Aviral Poddar (Person A: Neural Network + EC3 ensemble)
 
 Requirements: Python 3, `numpy`, `matplotlib`. No ML libraries are used.
 (`scikit-learn` was used once, only to export the Digits dataset to
@@ -10,9 +10,9 @@ Everything below lives in `person_a/`. The datasets are read from
 `../Final_Project_CMPSCI_589_Fall2026_Supporting_Files/`.
 
 ```
-src/                  Person A's code
-  data.py             loading + one-hot, min-max scaling, stratified folds (Person A, from HW4)
-  neural_network.py   Neural Network (Person A, from HW4)
+src/                  Aviral's code
+  data.py             loading + one-hot, min-max scaling, stratified folds (Aviral Poddar, from HW4)
+  neural_network.py   Neural Network (Aviral Poddar, from HW4)
   ensemble.py         EC3 majority-vote ensemble
 experiments/          one runner per algorithm
 results/metrics/      fold-level and summary CSVs
@@ -25,10 +25,9 @@ report/               report drafts
 Run from the repository root (paths resolve relative to the scripts, so any folder works):
 
 ```
-python person_a/experiments/run_neural_network.py            # NN, all 4 datasets (a few minutes on 8 cores)
+python person_a/experiments/run_neural_network.py            # NN, 4 datasets + cmc (~4 min on 8 cores)
 python person_a/experiments/run_neural_network.py digits     # one dataset
-python person_a/experiments/run_ensemble.py                  # EC3 (needs random_forest.py + knn.py)
-python person_a/experiments/run_ensemble.py --nn-smoke       # EC3 pipeline test with 3 NNs
+python person_a/experiments/run_ensemble.py                  # EC3 (needs person_b's random_forest.py)
 ```
 
 All algorithms use `stratified_folds(y, k=10, seed=589)` from `src/data.py`
