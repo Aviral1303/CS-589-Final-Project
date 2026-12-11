@@ -9,7 +9,8 @@ import numpy as np
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                         "Final_Project_CMPSCI_589_Fall2026_Supporting_Files")
 FILES = {"digits": "digits", "parkinsons": "parkinsons", "rice": "rice",
-         "credit": "credit_approval"}
+         "credit": "credit_approval",
+         "cmc": os.path.join("..", "person_c", "data", "cmc")}   # EC2, Soham's file
 
 
 def load_dataset(name):
@@ -21,13 +22,10 @@ def load_dataset(name):
     header = list(rows[0].keys())
 
     label = "Diagnosis" if "Diagnosis" in header else "label"
-    # rice labels are strings (Cammeo/Osmancik) -> 0/1 in sorted order
+    # map labels to 0..C-1 in sorted order (rice is Cammeo/Osmancik, cmc is 1/2/3)
     raw = [r[label].strip() for r in rows]
-    try:
-        y = np.array([int(float(v)) for v in raw])
-    except ValueError:
-        names = sorted(set(raw))
-        y = np.array([names.index(v) for v in raw])
+    names = sorted(set(raw))
+    y = np.array([names.index(v) for v in raw])
 
     cols = []    # list of 1D/2D arrays that get stacked at the end
     is_num = []  # remember which output columns need normalizing
@@ -35,7 +33,11 @@ def load_dataset(name):
         if col == label:
             continue
         vals = [r[col].strip() for r in rows]
-        if col.endswith("_cat"):
+        # attr11 in credit is called _cat but it's a count (0-67). the assignment
+        # says 6 numerical + 9 categorical, so treat it as numerical (k-NN does too)
+        if col.endswith("_cat") and col != "attr11_cat":
+            # note: category list comes from all rows, but that's just the list
+            # of possible values, no statistics
             cats = sorted(set(vals))
             onehot = np.zeros((len(vals), len(cats)))
             for i, v in enumerate(vals):
