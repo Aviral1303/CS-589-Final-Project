@@ -1,0 +1,5 @@
+dataset,algorithm,best_configuration
+digits,neural_network,hidden=[64] lambda=0.1
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.0"
+rice,neural_network,hidden=[16] lambda=0.0
+credit,neural_network,hidden=[16] lambda=1.0
