@@ -1,6 +1,0 @@
-dataset,k,scaling,acc_mean,acc_std,f1_mean,f1_std
-digits,3,none,0.99000,0.00481,0.98995,0.00482
-parkinsons,1,minmax,0.95892,0.03846,0.94880,0.04613
-rice,25,zscore,0.93018,0.01486,0.92857,0.01524
-credit,7,minmax,0.87297,0.03170,0.87182,0.03158
-cmc,33,none,0.54718,0.03074,0.52015,0.03854

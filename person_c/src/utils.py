@@ -1,5 +1,3 @@
-# loading the datasets, stratified folds, scaling/one-hot, accuracy and F1
-
 import csv
 import os
 
@@ -8,7 +6,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUPPORT = os.path.join(HERE, "..", "..", "Final_Project_CMPSCI_589_Fall2026_Supporting_Files")
 
-DATASETS = {
+FILES = {
     "digits": os.path.join(SUPPORT, "digits.csv"),
     "parkinsons": os.path.join(SUPPORT, "parkinsons.csv"),
     "rice": os.path.join(SUPPORT, "rice.csv"),
@@ -16,88 +14,66 @@ DATASETS = {
     "cmc": os.path.join(HERE, "..", "data", "cmc.csv"),
 }
 
-# attr11 in credit is called _cat in the csv but it's an integer count (0-67).
-# the assignment says credit has 6 numerical + 9 categorical features, which
-# only works out if attr11 is numerical, so treat it that way
-FORCE_NUMERIC = {"attr11_cat"}
-
-
-def is_categorical(col):
-    return col.endswith("_cat") and col not in FORCE_NUMERIC
-
 
 def load_data(name):
-    with open(DATASETS[name]) as f:
+    with open(FILES[name]) as f:
         reader = csv.reader(f)
-        header = [h.strip() for h in next(reader)]
-        rows = [[v.strip() for v in r] for r in reader if r]
+        header = next(reader)
+        rows = [r for r in reader if r]
 
-    target = "Diagnosis" if "Diagnosis" in header else "label"
-    t = header.index(target)
+    target = header.index("Diagnosis" if "Diagnosis" in header else "label")
+    labels = [r[target] for r in rows]
+    classes = sorted(set(labels))
+    y = np.array([classes.index(v) for v in labels])
 
-    # labels -> 0..C-1 in sorted order (Cammeo=0, Osmancik=1 for rice,
-    # cmc's 1/2/3 -> 0/1/2)
-    raw = [r[t] for r in rows]
-    try:
-        class_names = sorted(set(raw), key=float)
-    except ValueError:
-        class_names = sorted(set(raw))
-    y = np.array([class_names.index(v) for v in raw])
+    # attr11 in credit is named _cat but it's a count (0-67). the assignment says
+    # credit has 6 numerical + 9 categorical attributes, so it's numerical
+    cat = [i for i, h in enumerate(header) if h.endswith("_cat") and h != "attr11_cat"]
+    num = [i for i in range(len(header)) if i != target and i not in cat]
 
-    num_cols = [i for i, h in enumerate(header) if i != t and not is_categorical(h)]
-    cat_cols = [i for i, h in enumerate(header) if i != t and is_categorical(h)]
-    X_num = np.array([[float(r[i]) for i in num_cols] for r in rows]).reshape(len(rows), -1)
-    X_cat = np.array([[r[i] for i in cat_cols] for r in rows], dtype=object).reshape(len(rows), -1)
-    return X_num, X_cat, y, class_names
+    X_num = np.array([[float(r[i]) for i in num] for r in rows])
+    X_cat = np.array([[r[i] for i in cat] for r in rows]).reshape(len(rows), len(cat))
+    return X_num, X_cat, y
 
 
-def stratified_folds(y, n_folds=10, seed=589):
-    # shuffle each class separately and deal it out into the folds, so every
-    # fold has about the same class proportions as the full dataset.
-    # gives the same folds as person_a's stratified_folds(y, 10, 589)
+def stratified_folds(y, k=10, seed=589):
+    # shuffle each class and split it into k parts, fold i gets part i of every
+    # class. same folds as person_a's stratified_folds
     rng = np.random.default_rng(seed)
-    folds = [[] for _ in range(n_folds)]
+    folds = [[] for _ in range(k)]
     for c in np.unique(y):
-        idx = np.flatnonzero(y == c)
+        idx = np.where(y == c)[0]
         rng.shuffle(idx)
-        for i, part in enumerate(np.array_split(idx, n_folds)):
-            folds[i].extend(part.tolist())
+        for i, part in enumerate(np.array_split(idx, k)):
+            folds[i] += list(part)
     return [np.array(f) for f in folds]
 
 
-class Preprocessor:
-    # everything here is fit on the training folds only.
-    # scaling is "none", "minmax" or "zscore" and only touches the numerical
-    # columns; categorical columns get one-hot encoded (0/1). a category that
-    # never shows up in the training folds just becomes all zeros
+def scale(train, test, method):
+    # stats come from the training folds only
+    if method == "minmax":
+        lo = train.min(axis=0)
+        rng = train.max(axis=0) - lo
+        rng[rng == 0] = 1
+        return (train - lo) / rng, (test - lo) / rng
+    if method == "zscore":
+        mean = train.mean(axis=0)
+        std = train.std(axis=0)
+        std[std == 0] = 1
+        return (train - mean) / std, (test - mean) / std
+    return train, test
 
-    def __init__(self, scaling="zscore"):
-        self.scaling = scaling
 
-    def fit(self, X_num, X_cat):
-        if self.scaling == "minmax":
-            self.shift = X_num.min(axis=0)
-            self.scale = X_num.max(axis=0) - self.shift
-        elif self.scaling == "zscore":
-            self.shift = X_num.mean(axis=0)
-            self.scale = X_num.std(axis=0)
-        else:
-            self.shift = np.zeros(X_num.shape[1])
-            self.scale = np.ones(X_num.shape[1])
-        # constant columns (lots of the border pixels in digits)
-        self.scale = np.where(self.scale == 0, 1.0, self.scale)
-
-        self.categories = [sorted(set(X_cat[:, j])) for j in range(X_cat.shape[1])]
-        return self
-
-    def transform(self, X_num, X_cat):
-        parts = [(X_num - self.shift) / self.scale]
-        for j, cats in enumerate(self.categories):
-            onehot = np.zeros((len(X_cat), len(cats)))
-            for c, value in enumerate(cats):
-                onehot[X_cat[:, j] == value, c] = 1.0
-            parts.append(onehot)
-        return np.hstack(parts)
+def one_hot(train, test):
+    # categories from the training folds only, unseen values in test -> all 0
+    train_cols, test_cols = [], []
+    for j in range(train.shape[1]):
+        for value in sorted(set(train[:, j])):
+            train_cols.append(train[:, j] == value)
+            test_cols.append(test[:, j] == value)
+    if not train_cols:
+        return np.zeros((len(train), 0)), np.zeros((len(test), 0))
+    return np.array(train_cols, dtype=float).T, np.array(test_cols, dtype=float).T
 
 
 def accuracy(y_true, y_pred):
@@ -105,13 +81,12 @@ def accuracy(y_true, y_pred):
 
 
 def macro_f1(y_true, y_pred):
-    # F1 of every class (one-vs-rest), then the plain average
-    scores = []
+    f1s = []
     for c in np.unique(y_true):
         tp = np.sum((y_pred == c) & (y_true == c))
         fp = np.sum((y_pred == c) & (y_true != c))
         fn = np.sum((y_pred != c) & (y_true == c))
-        precision = tp / (tp + fp) if tp + fp > 0 else 0.0
-        recall = tp / (tp + fn) if tp + fn > 0 else 0.0
-        scores.append(0.0 if precision + recall == 0 else 2 * precision * recall / (precision + recall))
-    return np.mean(scores)
+        precision = tp / (tp + fp) if tp + fp > 0 else 0
+        recall = tp / (tp + fn) if tp + fn > 0 else 0
+        f1s.append(2 * precision * recall / (precision + recall) if precision + recall > 0 else 0)
+    return np.mean(f1s)
