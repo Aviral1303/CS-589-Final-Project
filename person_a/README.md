@@ -1,4 +1,4 @@
-# CS 589 Final Project
+# CS 589 Final Project — Person A (Neural Network + EC3 ensemble)
 
 Requirements: Python 3, `numpy`, `matplotlib`. No ML libraries are used.
 (`scikit-learn` was used once, only to export the Digits dataset to
@@ -6,8 +6,11 @@ Requirements: Python 3, `numpy`, `matplotlib`. No ML libraries are used.
 
 ## Layout
 
+Everything below lives in `person_a/`. The datasets are read from
+`../Final_Project_CMPSCI_589_Fall2026_Supporting_Files/`.
+
 ```
-src/                  shared code + algorithm implementations
+src/                  Person A's code
   data.py             loading + one-hot, min-max scaling, stratified folds (Person A, from HW4)
   neural_network.py   Neural Network (Person A, from HW4)
   ensemble.py         EC3 majority-vote ensemble
@@ -19,13 +22,13 @@ report/               report drafts
 
 ## Running
 
-Run from the repository root:
+Run from the repository root (paths resolve relative to the scripts, so any folder works):
 
 ```
-python experiments/run_neural_network.py            # NN, all 4 datasets (a few minutes on 8 cores)
-python experiments/run_neural_network.py digits     # one dataset
-python experiments/run_ensemble.py                  # EC3 (needs random_forest.py + knn.py)
-python experiments/run_ensemble.py --nn-smoke       # EC3 pipeline test with 3 NNs
+python person_a/experiments/run_neural_network.py            # NN, all 4 datasets (a few minutes on 8 cores)
+python person_a/experiments/run_neural_network.py digits     # one dataset
+python person_a/experiments/run_ensemble.py                  # EC3 (needs random_forest.py + knn.py)
+python person_a/experiments/run_ensemble.py --nn-smoke       # EC3 pipeline test with 3 NNs
 ```
 
 All algorithms use `stratified_folds(y, k=10, seed=589)` from `src/data.py`
@@ -33,7 +36,7 @@ so every algorithm sees the same folds. F1 is macro-F1.
 
 ## Shared model interface
 
-Every algorithm module in `src/` exposes
+Every algorithm module (NN here; RF and k-NN from Persons B and C) exposes
 
 ```python
 model = train_model(X_train, y_train, params, n_classes, seed)

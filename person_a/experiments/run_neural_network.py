@@ -2,8 +2,8 @@
 # curve for the best one. Built from Person A's HW4 experiments.py and
 # learning_curve.py.
 #
-#   python experiments/run_neural_network.py            # all four datasets
-#   python experiments/run_neural_network.py credit     # just one
+#   python person_a/experiments/run_neural_network.py            # all four datasets
+#   python person_a/experiments/run_neural_network.py credit     # just one
 
 import os
 import sys

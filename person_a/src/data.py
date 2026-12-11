@@ -7,7 +7,7 @@ import csv
 import os
 import numpy as np
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                         "Final_Project_CMPSCI_589_Fall2026_Supporting_Files")
 FILES = {"digits": "digits", "parkinsons": "parkinsons", "rice": "rice",
          "credit": "credit_approval"}

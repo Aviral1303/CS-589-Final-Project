@@ -1,13 +1,14 @@
 # EC3 ensemble experiments (Person A).
 #
-#   python experiments/run_ensemble.py             # NN + Random Forest + k-NN
-#   python experiments/run_ensemble.py --nn-smoke  # 3 NNs only, pipeline test
+#   python person_a/experiments/run_ensemble.py             # NN + Random Forest + k-NN
+#   python person_a/experiments/run_ensemble.py --nn-smoke  # 3 NNs only, pipeline test
 #
 # Stratified 10-fold CV (same folds as every other algorithm) on the four
 # required datasets. Each member uses its best hyperparameters per dataset.
 #
-# Needs from Person B: src/random_forest.py with train_model(...)
-# Needs from Person C: src/knn.py with train_model(...)
+# Needs from Person B: person_b/src/random_forest.py with train_model(...)
+# Needs from Person C: person_c/src/knn.py with train_model(...)
+# (any person_*/src folder in the repo is searched)
 # (signature in src/ensemble.py). Fill in their best params in
 # member_params() once their tuning results are in.
 
@@ -21,6 +22,11 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
+# teammates' code: any person_*/src folder next to this one
+REPO = os.path.join(ROOT, "..")
+for d in sorted(os.listdir(REPO)):
+    if d.startswith("person_") and os.path.isdir(os.path.join(REPO, d, "src")):
+        sys.path.append(os.path.join(REPO, d, "src"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from data import load_dataset, stratified_folds, FILES
@@ -54,7 +60,7 @@ def member_params(dataset):
         rf = importlib.import_module("random_forest")
         knn = importlib.import_module("knn")
     except ModuleNotFoundError as e:
-        raise SystemExit(f"{e}: add it to src/ (see src/ensemble.py for the "
+        raise SystemExit(f"{e}: add it to person_b/src or person_c/src (see person_a/src/ensemble.py for the "
                          "train_model interface), or run with --nn-smoke")
     # TODO(Person B / Person C): replace with your best config per dataset
     rf_params = {"digits": None, "parkinsons": None, "rice": None, "credit": None}[dataset]
