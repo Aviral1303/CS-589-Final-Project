@@ -27,6 +27,7 @@ def vote(labels):
 
 
 def classify(point, k, X_train, y_train):
+    # stable sort -> points at the same distance stay in training-set order
     indices = np.argsort(distances(point, X_train), kind="stable")[:k]
     return vote(y_train[indices])
 

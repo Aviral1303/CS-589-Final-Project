@@ -338,13 +338,25 @@ up to k ≈ 30. With this much class overlap, k-NN needs a big neighborhood to e
 class in a region.
 
 **Scaling.**
-- Unlike on the other datasets, **no scaling** wins. In raw units, age (range ~33) and number of
-  children (range 16) dominate the distance over the 0/1 one-hot columns.
-- So no scaling effectively weights these two attributes heavily, and they are the most informative
-  ones for this problem: a woman's age and how many children she has are strongly tied to whether
-  she uses contraception at all.
-- Min-max is the worst option. It puts those two attributes on the same 0–1 range as each of the
-  22 one-hot columns, so they barely count.
+- No scaling (0.520) and z-score (0.519) are basically tied; min-max is clearly the worst (0.477).
+- With no scaling, age (range ~33) and number of children (range 16) dominate the distance over the
+  0/1 one-hot columns. That this works at least as well as z-score suggests these two attributes
+  carry a lot of the signal. That makes sense: a woman's age and how many children she has are
+  closely tied to whether she uses contraception and which kind.
+- Min-max puts those two attributes on the same 0–1 range as each of the 22 one-hot columns, so they
+  barely count, and performance drops.
+
+**Ties in distance.** All CMC attributes are small integers, so a test point very often has several
+training points at exactly the k-th smallest distance. That happens for about 90% of test points at
+k = 33 with no scaling. Like in HW1, the code keeps the k first ones in the sorted order (the stable
+sort keeps training-set order for equal distances). To make sure the results don't depend on that
+choice, I re-ran CMC with 5 random orderings of the training rows:
+- the best macro-F1 stayed between 0.52 and 0.53, with the best k between 25 and 33
+- the ranking (no scaling ≈ z-score > min-max) didn't change
+
+So the conclusions above hold. It barely matters on the other datasets: with a different tie order, Parkinson's, Rice and
+Credit give exactly the same fold results. On Digits it changes at most 2 predictions in a fold, and
+the best setting stays the same.
 
 **Other algorithms on CMC.** EC2 asks for more than one algorithm. Following the work split, Person A
 (Neural Network) and Person B (Random Forest) run their own implementations on `person_c/data/cmc.csv`
