@@ -92,7 +92,7 @@ def summarize(rows):
 
 def save_csv(path, rows, fields):
     with open(path, "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(fields)
         for r in rows:
             w.writerow([f"{r[c]:.5f}" if isinstance(r[c], float) else r[c] for c in fields])
@@ -105,7 +105,7 @@ def save_folds(name):
     for i, f in enumerate(folds):
         fold_of[f] = i + 1
     with open(os.path.join(FOLDS_DIR, f"{name}_folds.csv"), "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["row", "label", "fold"])
         for row in range(len(y)):
             w.writerow([row, class_names[y[row]], fold_of[row]])
