@@ -1,0 +1,101 @@
+dataset,algorithm,configuration,fold,accuracy,f1_score,seed
+parkinsons,neural_network,"hidden=[16] lambda=0.0",1,0.95000,0.92832,589
+parkinsons,neural_network,"hidden=[16] lambda=0.0",2,0.95000,0.92832,589
+parkinsons,neural_network,"hidden=[16] lambda=0.0",3,0.85000,0.81191,589
+parkinsons,neural_network,"hidden=[16] lambda=0.0",4,0.95000,0.93730,589
+parkinsons,neural_network,"hidden=[16] lambda=0.0",5,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[16] lambda=0.0",6,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[16] lambda=0.0",7,0.85000,0.74026,589
+parkinsons,neural_network,"hidden=[16] lambda=0.0",8,0.78947,0.68333,589
+parkinsons,neural_network,"hidden=[16] lambda=0.0",9,0.83333,0.77778,589
+parkinsons,neural_network,"hidden=[16] lambda=0.0",10,0.77778,0.72308,589
+parkinsons,neural_network,"hidden=[32] lambda=0.0",1,0.95000,0.92832,589
+parkinsons,neural_network,"hidden=[32] lambda=0.0",2,0.95000,0.92832,589
+parkinsons,neural_network,"hidden=[32] lambda=0.0",3,0.90000,0.86667,589
+parkinsons,neural_network,"hidden=[32] lambda=0.0",4,0.95000,0.93730,589
+parkinsons,neural_network,"hidden=[32] lambda=0.0",5,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[32] lambda=0.0",6,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[32] lambda=0.0",7,0.85000,0.74026,589
+parkinsons,neural_network,"hidden=[32] lambda=0.0",8,0.84211,0.73733,589
+parkinsons,neural_network,"hidden=[32] lambda=0.0",9,0.77778,0.72308,589
+parkinsons,neural_network,"hidden=[32] lambda=0.0",10,0.83333,0.77778,589
+parkinsons,neural_network,"hidden=[64] lambda=0.0",1,0.95000,0.92832,589
+parkinsons,neural_network,"hidden=[64] lambda=0.0",2,0.95000,0.92832,589
+parkinsons,neural_network,"hidden=[64] lambda=0.0",3,0.85000,0.81191,589
+parkinsons,neural_network,"hidden=[64] lambda=0.0",4,0.95000,0.93730,589
+parkinsons,neural_network,"hidden=[64] lambda=0.0",5,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[64] lambda=0.0",6,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[64] lambda=0.0",7,0.85000,0.74026,589
+parkinsons,neural_network,"hidden=[64] lambda=0.0",8,0.84211,0.73733,589
+parkinsons,neural_network,"hidden=[64] lambda=0.0",9,0.77778,0.72308,589
+parkinsons,neural_network,"hidden=[64] lambda=0.0",10,0.83333,0.80364,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.0",1,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.0",2,0.95000,0.92832,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.0",3,0.75000,0.71510,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.0",4,0.95000,0.93730,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.0",5,0.80000,0.73333,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.0",6,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.0",7,0.85000,0.74026,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.0",8,0.89474,0.84167,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.0",9,0.83333,0.77778,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.0",10,0.88889,0.83929,589
+parkinsons,neural_network,"hidden=[32] lambda=0.1",1,0.85000,0.74026,589
+parkinsons,neural_network,"hidden=[32] lambda=0.1",2,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[32] lambda=0.1",3,0.80000,0.76190,589
+parkinsons,neural_network,"hidden=[32] lambda=0.1",4,0.95000,0.92832,589
+parkinsons,neural_network,"hidden=[32] lambda=0.1",5,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[32] lambda=0.1",6,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[32] lambda=0.1",7,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[32] lambda=0.1",8,0.78947,0.68333,589
+parkinsons,neural_network,"hidden=[32] lambda=0.1",9,0.72222,0.62963,589
+parkinsons,neural_network,"hidden=[32] lambda=0.1",10,0.88889,0.83929,589
+parkinsons,neural_network,"hidden=[64] lambda=0.1",1,0.85000,0.74026,589
+parkinsons,neural_network,"hidden=[64] lambda=0.1",2,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[64] lambda=0.1",3,0.80000,0.76190,589
+parkinsons,neural_network,"hidden=[64] lambda=0.1",4,1.00000,1.00000,589
+parkinsons,neural_network,"hidden=[64] lambda=0.1",5,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[64] lambda=0.1",6,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[64] lambda=0.1",7,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[64] lambda=0.1",8,0.84211,0.73733,589
+parkinsons,neural_network,"hidden=[64] lambda=0.1",9,0.72222,0.62963,589
+parkinsons,neural_network,"hidden=[64] lambda=0.1",10,0.83333,0.77778,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.1",1,0.85000,0.74026,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.1",2,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.1",3,0.80000,0.78022,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.1",4,0.95000,0.92832,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.1",5,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.1",6,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.1",7,0.85000,0.74026,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.1",8,0.78947,0.68333,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.1",9,0.83333,0.65161,589
+parkinsons,neural_network,"hidden=[32, 16] lambda=0.1",10,0.88889,0.83929,589
+parkinsons,neural_network,"hidden=[32] lambda=1.0",1,0.75000,0.56710,589
+parkinsons,neural_network,"hidden=[32] lambda=1.0",2,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[32] lambda=1.0",3,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[32] lambda=1.0",4,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[32] lambda=1.0",5,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[32] lambda=1.0",6,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[32] lambda=1.0",7,0.80000,0.68750,589
+parkinsons,neural_network,"hidden=[32] lambda=1.0",8,0.78947,0.60417,589
+parkinsons,neural_network,"hidden=[32] lambda=1.0",9,0.83333,0.65161,589
+parkinsons,neural_network,"hidden=[32] lambda=1.0",10,0.94444,0.91133,589
+parkinsons,neural_network,"hidden=[16] lambda=1.0",1,0.75000,0.56710,589
+parkinsons,neural_network,"hidden=[16] lambda=1.0",2,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[16] lambda=1.0",3,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[16] lambda=1.0",4,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[16] lambda=1.0",5,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[16] lambda=1.0",6,0.85000,0.78495,589
+parkinsons,neural_network,"hidden=[16] lambda=1.0",7,0.80000,0.68750,589
+parkinsons,neural_network,"hidden=[16] lambda=1.0",8,0.73684,0.56221,589
+parkinsons,neural_network,"hidden=[16] lambda=1.0",9,0.83333,0.65161,589
+parkinsons,neural_network,"hidden=[16] lambda=1.0",10,0.94444,0.91133,589
+parkinsons,neural_network,"hidden=[32] lambda=3.0",1,0.80000,0.60784,589
+parkinsons,neural_network,"hidden=[32] lambda=3.0",2,0.80000,0.60784,589
+parkinsons,neural_network,"hidden=[32] lambda=3.0",3,0.80000,0.60784,589
+parkinsons,neural_network,"hidden=[32] lambda=3.0",4,0.75000,0.42857,589
+parkinsons,neural_network,"hidden=[32] lambda=3.0",5,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[32] lambda=3.0",6,0.90000,0.84375,589
+parkinsons,neural_network,"hidden=[32] lambda=3.0",7,0.75000,0.42857,589
+parkinsons,neural_network,"hidden=[32] lambda=3.0",8,0.73684,0.42424,589
+parkinsons,neural_network,"hidden=[32] lambda=3.0",9,0.77778,0.43750,589
+parkinsons,neural_network,"hidden=[32] lambda=3.0",10,0.77778,0.43750,589

@@ -20,7 +20,7 @@
 
 import numpy as np
 
-from preprocessing import fit_minmax, apply_minmax
+from data import fit_minmax, apply_minmax
 
 
 class MajorityVoteEnsemble:

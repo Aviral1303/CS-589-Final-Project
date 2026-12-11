@@ -23,23 +23,23 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from datasets import load_dataset, DATASETS
-from cross_validation import stratified_folds, split, K, SEED
-from metrics import accuracy, macro_f1
+from data import load_dataset, stratified_folds, FILES
 from ensemble import MajorityVoteEnsemble
 import neural_network
-from run_neural_network import CONFIGS, FIXED, config_name
+from run_neural_network import K, SEED, ALPHA, EPOCHS, BATCH, accuracy_and_f1
+
+FIXED = dict(alpha=ALPHA, epochs=EPOCHS, batch=BATCH)
 
 METRICS_DIR = os.path.join(ROOT, "results", "metrics")
 SMOKE = "--nn-smoke" in sys.argv
 
 
 def best_nn_params(dataset):
-    path = os.path.join(METRICS_DIR, "neural_network_best.csv")
-    with open(path) as f:
-        best = {r["dataset"]: r["best_configuration"] for r in csv.DictReader(f)}
-    cfg = next(c for c in CONFIGS if config_name(c) == best[dataset])
-    return {**cfg, **FIXED}
+    # best row of the NN summary written by run_neural_network.py
+    with open(os.path.join(METRICS_DIR, f"nn_{dataset}_summary.csv")) as f:
+        row = next(r for r in csv.DictReader(f) if r["best"] == "1")
+    hidden = [int(h) for h in row["hidden"].strip("[]").split(",")]
+    return {"hidden": hidden, "lam": float(row["lambda"]), **FIXED}
 
 
 def member_params(dataset):
@@ -71,16 +71,17 @@ def member_params(dataset):
 
 def run_fold(job):
     dataset, i = job
-    X, y, is_num, classes = load_dataset(dataset)
-    folds = stratified_folds(y, K, SEED)
-    tr, te = split(folds, i)
-    ens = MajorityVoteEnsemble(member_params(dataset), len(classes), is_num, seed=SEED + i)
+    X, y, is_num = load_dataset(dataset)
+    folds = stratified_folds(y, k=K, seed=SEED)
+    te = folds[i]
+    tr = np.concatenate([folds[j] for j in range(K) if j != i])
+    ens = MajorityVoteEnsemble(member_params(dataset), len(np.unique(y)), is_num, seed=SEED + i)
     ens.fit(X[tr], y[tr])
     votes = ens.member_predictions(X[te])
     pred = ens.predict(X[te])
-    members = {name: (accuracy(y[te], v), macro_f1(y[te], v))
+    members = {name: accuracy_and_f1(y[te], v)
                for (name, _, _, _), v in zip(ens.fitted, votes)}
-    return dataset, i, accuracy(y[te], pred), macro_f1(y[te], pred), members
+    return (dataset, i) + accuracy_and_f1(y[te], pred) + (members,)
 
 
 def main(datasets):
@@ -114,4 +115,4 @@ def main(datasets):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    main(args or DATASETS)
+    main(args or list(FILES))

@@ -1,28 +1,37 @@
 # Neural Network — draft report section (Person A)
 
-Numbers below are generated from `results/metrics/neural_network_summary.csv`
-(run `python experiments/run_neural_network.py`). Draft text, edit freely
-before it goes into `main.tex`.
+Numbers below come from `results/metrics/nn_<dataset>_summary.csv`
+(run `python experiments/run_neural_network.py`). Draft text, edit before it
+goes into `main.tex`.
 
 ## Implementation and setup
 
-- **Implementation owner:** Person A (HW4 backprop network, `src/neural_network.py`).
-  Only change: `predict()` takes the argmax over output neurons when there is
-  more than one, so Digits uses 10 sigmoid outputs with one-hot targets.
-  Binary datasets keep HW4's single output neuron thresholded at 0.5.
-- Sigmoid units, cross-entropy cost J with L2 penalty λ/(2n)·Σθ² (bias weights
-  not regularized), weights initialised uniformly in [−1, 1].
-- Mini-batch gradient descent, held fixed for every config:
-  learning rate α = 1.0, batch size 32, 300 epochs.
-- Preprocessing: min-max scaling fitted on the training folds only; Credit's
-  9 categorical attributes one-hot encoded (15 → 68 inputs).
-- Evaluation: stratified 10-fold CV (seed 589, same folds as RF and k-NN),
-  accuracy and macro-F1. Best config = highest mean macro-F1.
+- **Implementation owner:** Person A. All code is Person A's HW4 code:
+  `src/neural_network.py` = HW4 `nn.py`, `src/data.py` = HW4 `data.py`,
+  `experiments/run_neural_network.py` = HW4 `experiments.py` +
+  `learning_curve.py`. Changes for the final project:
+  - `predict()` takes the argmax when there are several output neurons, and
+    `labels_to_Y()` makes one-hot targets, so Digits gets 10 sigmoid outputs.
+    Binary datasets keep HW4's single output neuron thresholded at 0.5.
+  - The loader reads the new CSVs: the label column can be `Diagnosis`, and
+    string labels such as Cammeo/Osmancik are mapped to 0/1.
+  - F1 is macro-F1: HW4's tp/fp/fn F1 computed for every class, then averaged.
+  - 10 folds instead of 5, seed 589, shared with the other algorithms.
+- The network uses sigmoid units and the cross-entropy cost J with an L2
+  penalty λ/(2n)·Σθ², where bias weights are not regularized. Weights start
+  uniformly in [−1, 1].
+- Training is mini-batch gradient descent with fixed settings for every
+  config: α = 1.0, batch size 32, 300 epochs.
+- Inputs are min-max scaled using the training folds only. Credit's 9
+  categorical attributes are one-hot encoded (15 attributes → 68 inputs).
+- The best config is the one with the highest mean macro-F1.
 
-**Why a neural network on each dataset:** Digits has 64 correlated pixel
-inputs where a hidden layer can learn stroke features; Rice and Parkinson's
-are all-numerical, where a smooth nonlinear boundary should help;
-Credit tests how the network copes with a mostly one-hot (sparse) input.
+**Why a neural network on each dataset:**
+- **Digits** has 64 correlated pixel inputs, and a hidden layer can learn
+  stroke features from them.
+- **Rice** and **Parkinson's** are all-numerical, so a smooth nonlinear
+  boundary should help.
+- **Credit** tests how the network copes with mostly one-hot (sparse) inputs.
 
 ## Hyperparameter results (mean ± std over 10 folds, best in bold)
 
@@ -30,116 +39,124 @@ Credit tests how the network copes with a mostly one-hot (sparse) input.
 
 | Hidden layers | λ | Accuracy | Macro-F1 |
 |---|---|---|---|
-| [16] | 0.0 | 0.9778 ± 0.0138 | 0.9780 ± 0.0136 |
-| [32] | 0.0 | 0.9834 ± 0.0128 | 0.9834 ± 0.0128 |
-| [64] | 0.0 | 0.9845 ± 0.0128 | 0.9845 ± 0.0126 |
-| [32, 16] | 0.0 | 0.9778 ± 0.0140 | 0.9779 ± 0.0138 |
-| [32] | 0.1 | 0.9823 ± 0.0151 | 0.9823 ± 0.0150 |
-| **[64]** | **0.1** | **0.9845 ± 0.0125** | **0.9846 ± 0.0122** |
-| [32, 16] | 0.1 | 0.9800 ± 0.0124 | 0.9801 ± 0.0122 |
-| [32] | 1.0 | 0.9740 ± 0.0175 | 0.9741 ± 0.0171 |
-| [16] | 1.0 | 0.9689 ± 0.0186 | 0.9692 ± 0.0181 |
-| [32] | 3.0 | 0.9562 ± 0.0243 | 0.9567 ± 0.0232 |
+| [16] | 0.0 | 0.9784 ± 0.0138 | 0.9785 ± 0.0135 |
+| [32] | 0.0 | 0.9812 ± 0.0140 | 0.9812 ± 0.0139 |
+| [64] | 0.0 | 0.9833 ± 0.0118 | 0.9834 ± 0.0117 |
+| [32, 16] | 0.0 | 0.9783 ± 0.0149 | 0.9784 ± 0.0148 |
+| [32] | 0.1 | 0.9812 ± 0.0158 | 0.9812 ± 0.0155 |
+| **[64]** | **0.1** | **0.9833 ± 0.0135** | **0.9834 ± 0.0133** |
+| [32, 16] | 0.1 | 0.9800 ± 0.0136 | 0.9801 ± 0.0136 |
+| [32] | 1.0 | 0.9723 ± 0.0201 | 0.9725 ± 0.0196 |
+| [16] | 1.0 | 0.9734 ± 0.0173 | 0.9734 ± 0.0172 |
+| [32] | 3.0 | 0.9584 ± 0.0204 | 0.9582 ± 0.0204 |
 
 ### Parkinson's
 
 | Hidden layers | λ | Accuracy | Macro-F1 |
 |---|---|---|---|
-| [16] | 0.0 | 0.8853 ± 0.0506 | 0.8351 ± 0.0672 |
-| [32] | 0.0 | 0.8753 ± 0.0465 | 0.8119 ± 0.0686 |
-| [64] | 0.0 | 0.8703 ± 0.0514 | 0.8091 ± 0.0782 |
-| **[32, 16]** | **0.0** | **0.8920 ± 0.0479** | **0.8382 ± 0.0768** |
-| [32] | 0.1 | 0.8609 ± 0.0530 | 0.7936 ± 0.0682 |
-| [64] | 0.1 | 0.8553 ± 0.0633 | 0.7886 ± 0.0747 |
-| [32, 16] | 0.1 | 0.8653 ± 0.0455 | 0.7891 ± 0.0770 |
-| [32] | 1.0 | 0.8309 ± 0.0714 | 0.7298 ± 0.1119 |
-| [16] | 1.0 | 0.8359 ± 0.0672 | 0.7360 ± 0.1050 |
-| [32] | 3.0 | 0.7912 ± 0.0779 | 0.5859 ± 0.1645 |
+| [16] | 0.0 | 0.8701 ± 0.0613 | 0.8159 ± 0.0867 |
+| **[32]** | **0.0** | **0.8753 ± 0.0563** | **0.8209 ± 0.0814** |
+| [64] | 0.0 | 0.8703 ± 0.0561 | 0.8180 ± 0.0791 |
+| [32, 16] | 0.0 | 0.8667 ± 0.0600 | 0.8142 ± 0.0738 |
+| [32] | 0.1 | 0.8501 ± 0.0625 | 0.7840 ± 0.0821 |
+| [64] | 0.1 | 0.8548 ± 0.0681 | 0.7904 ± 0.0905 |
+| [32, 16] | 0.1 | 0.8612 ± 0.0466 | 0.7836 ± 0.0791 |
+| [32] | 1.0 | 0.8517 ± 0.0573 | 0.7523 ± 0.1109 |
+| [16] | 1.0 | 0.8515 ± 0.0667 | 0.7540 ± 0.1202 |
+| [32] | 3.0 | 0.7992 ± 0.0547 | 0.5667 ± 0.1582 |
 
 ### Rice
 
 | Hidden layers | λ | Accuracy | Macro-F1 |
 |---|---|---|---|
-| **[16]** | **0.0** | **0.9231 ± 0.0134** | **0.9216 ± 0.0137** |
-| [32] | 0.0 | 0.9226 ± 0.0122 | 0.9211 ± 0.0125 |
-| [64] | 0.0 | 0.9228 ± 0.0121 | 0.9214 ± 0.0124 |
-| [32, 16] | 0.0 | 0.9231 ± 0.0131 | 0.9216 ± 0.0135 |
-| [32] | 0.1 | 0.9165 ± 0.0132 | 0.9150 ± 0.0136 |
-| [64] | 0.1 | 0.9160 ± 0.0122 | 0.9145 ± 0.0126 |
-| [32, 16] | 0.1 | 0.9144 ± 0.0136 | 0.9129 ± 0.0139 |
-| [32] | 1.0 | 0.9031 ± 0.0256 | 0.9013 ± 0.0266 |
-| [16] | 1.0 | 0.9050 ± 0.0227 | 0.9033 ± 0.0236 |
-| [32] | 3.0 | 0.8879 ± 0.0452 | 0.8851 ± 0.0484 |
+| [16] | 0.0 | 0.9236 ± 0.0199 | 0.9215 ± 0.0210 |
+| [32] | 0.0 | 0.9220 ± 0.0190 | 0.9199 ± 0.0200 |
+| [64] | 0.0 | 0.9223 ± 0.0191 | 0.9202 ± 0.0202 |
+| **[32, 16]** | **0.0** | **0.9241 ± 0.0200** | **0.9221 ± 0.0210** |
+| [32] | 0.1 | 0.9226 ± 0.0222 | 0.9203 ± 0.0236 |
+| [64] | 0.1 | 0.9223 ± 0.0228 | 0.9200 ± 0.0243 |
+| [32, 16] | 0.1 | 0.9213 ± 0.0238 | 0.9188 ± 0.0254 |
+| [32] | 1.0 | 0.9084 ± 0.0377 | 0.9046 ± 0.0424 |
+| [16] | 1.0 | 0.9113 ± 0.0333 | 0.9079 ± 0.0367 |
+| [32] | 3.0 | 0.8976 ± 0.0546 | 0.8924 ± 0.0615 |
 
 ### Credit Approval
 
 | Hidden layers | λ | Accuracy | Macro-F1 |
 |---|---|---|---|
-| [16] | 0.0 | 0.8423 ± 0.0404 | 0.8395 ± 0.0404 |
-| [32] | 0.0 | 0.8365 ± 0.0569 | 0.8344 ± 0.0574 |
-| [64] | 0.0 | 0.8255 ± 0.0444 | 0.8232 ± 0.0446 |
-| [32, 16] | 0.0 | 0.8319 ± 0.0489 | 0.8295 ± 0.0496 |
-| [32] | 0.1 | 0.8289 ± 0.0632 | 0.8260 ± 0.0638 |
-| [64] | 0.1 | 0.8301 ± 0.0475 | 0.8272 ± 0.0483 |
-| [32, 16] | 0.1 | 0.8318 ± 0.0542 | 0.8294 ± 0.0549 |
-| [32] | 1.0 | 0.8575 ± 0.0383 | 0.8556 ± 0.0394 |
-| **[16]** | **1.0** | **0.8590 ± 0.0401** | **0.8572 ± 0.0411** |
-| [32] | 3.0 | 0.8544 ± 0.0501 | 0.8515 ± 0.0525 |
+| [16] | 0.0 | 0.8271 ± 0.0500 | 0.8245 ± 0.0496 |
+| [32] | 0.0 | 0.8303 ± 0.0558 | 0.8284 ± 0.0553 |
+| [64] | 0.0 | 0.8301 ± 0.0439 | 0.8283 ± 0.0435 |
+| [32, 16] | 0.0 | 0.8334 ± 0.0457 | 0.8312 ± 0.0456 |
+| [32] | 0.1 | 0.8393 ± 0.0381 | 0.8371 ± 0.0376 |
+| [64] | 0.1 | 0.8393 ± 0.0404 | 0.8375 ± 0.0397 |
+| [32, 16] | 0.1 | 0.8332 ± 0.0421 | 0.8307 ± 0.0428 |
+| [32] | 1.0 | 0.8498 ± 0.0340 | 0.8470 ± 0.0362 |
+| **[16]** | **1.0** | **0.8514 ± 0.0373** | **0.8486 ± 0.0393** |
+| [32] | 3.0 | 0.8436 ± 0.0403 | 0.8399 ± 0.0442 |
 
 ## Learning curves
 
-`results/figures/nn_learning_curve_<dataset>.png`: for the best config, fresh
-networks are trained on the first n (shuffled) training examples of each fold
-and J is measured on that fold's held-out examples; the line is the mean over
-the 10 folds, the band ±1 std. The plotted J is the unregularized
-cross-entropy: the regularized J divides the weight penalty by the small
-held-out fold size (≈65 for Credit), so with λ > 0 the penalty grows with the
-weights and hides prediction quality. (The regularized values are still saved
-in `results/metrics/nn_learning_curve_<dataset>.csv`.)
+`results/figures/nn_learning_curve_<dataset>.png` uses the HW4 method. For
+the best config:
+- Fold 1 is held out as the test set.
+- The training set is shuffled once.
+- For each n, a fresh network is trained on the first n training examples,
+  and J is measured on the test set. The step size gives about 30 points.
+
+The plotted J is unregularized (cross-entropy only). The penalty term in
+`cost()` divides by the test-set size, so with λ > 0 it would grow with the
+weights and hide how good the predictions are. This only matters for Credit,
+where λ = 1. Because each point is a single training run on a single fold,
+there are isolated spikes. These are unlucky runs, not a trend.
 
 ## Interpretation (draft)
 
-- **Digits** (best: [64], λ = 0.1, ≈98.5%). Width matters most: 16 → 32 → 64
-  hidden units each help, because 64 inputs and 10 classes need enough hidden
-  features. Adding a second layer ([32, 16]) did not help: the narrow 16-unit
-  layer becomes a bottleneck for 10 outputs. Small λ = 0.1 is neutral to
-  slightly helpful; λ ≥ 1 underfits (95.6% at λ = 3). The learning curve
-  falls steeply (J ≈ 3.4 at n = 10 → 0.5 at n ≈ 200) and keeps
-  decreasing slowly to ≈0.15 at the full training set, so more data would
-  still help a little.
-- **Parkinson's** (best: [32, 16], λ = 0, 89.2% acc, 0.838 macro-F1). The
-  gap between accuracy and macro-F1 comes from the class imbalance
-  (147 Parkinson's vs 48 healthy): the network gets the majority class right
-  far more often than the minority. Any regularization hurts, and λ = 3
-  drives macro-F1 down to 0.59 because the shrunken weights push the network
-  toward always predicting the majority class. With only ~175 training
-  examples the fold-to-fold std is large (±0.07–0.08), so differences between
-  the top configs are within noise. The learning curve trends downward over
-  the whole range (J ≈ 1.1 → ≈0.3) with no clear plateau, and it is noisy
-  near the end: more data would likely still help.
-- **Rice** (best: [16], λ = 0, ≈92.3%). All λ = 0 architectures are within
-  0.1% of each other: with only 7 features the boundary is simple, so
-  capacity does not matter. Regularization only hurts. The learning curve
-  flattens after ≈700 examples at J ≈ 0.19, so the remaining ~8% error is
-  overlap between the two species in feature space, not lack of data.
-- **Credit** (best: [16], λ = 1.0, ≈85.9%). The only dataset where strong
-  regularization helps (+1.7% over the best λ = 0 config); λ = 3 is worse
-  again, so λ = 1 is the peak of the sweep. Wider unregularized networks
-  do worse ([64] λ=0 is the lowest at 82.6%): 68 inputs, many of them sparse
-  one-hot columns, with only ~590 training rows lets the network memorize
-  rare categories. The curve drops fast to J ≈ 0.4 by n ≈ 60 and is
-  noisy but roughly flat afterwards, consistent with a small set of
-  informative attributes.
+- **Digits** (best: [64], λ = 0.1, 98.3%).
+  - Width matters most: going from 16 to 32 to 64 hidden units helps each
+    time, because 64 inputs and 10 classes need enough hidden features.
+  - A second layer ([32, 16]) does not help: the 16-unit layer is a
+    bottleneck in front of 10 outputs.
+  - λ = 0.1 is neutral, and λ ≥ 1 underfits (95.8% at λ = 3).
+  - The curve drops from J ≈ 1.18 at n = 50 to ≈0.4 at n = 250, then keeps
+    falling slowly to ≈0.17 at n = 1600. More data would still help a little.
+- **Parkinson's** (best: [32], λ = 0, 87.5% accuracy, 0.821 macro-F1).
+  - Macro-F1 is well below accuracy because of the class imbalance
+    (147 Parkinson's vs 48 healthy): the minority class gets lower F1.
+  - Any regularization hurts. At λ = 3, macro-F1 drops to 0.57 because
+    shrinking the weights pushes the network toward always predicting the
+    majority class.
+  - With about 175 training examples the fold-to-fold std is large
+    (±0.06–0.09), so the top λ = 0 configs are within noise of each other.
+  - The curve is noisy for small n (only 20 test examples), then trends down
+    to ≈0.17 at the full training set without clearly flattening.
+- **Rice** (best: [32, 16], λ = 0, 92.4%).
+  - All λ ≤ 0.1 configs are within about 0.3% of each other. With only 7
+    features the boundary is simple, so extra capacity does not matter, and
+    λ ≥ 1 only hurts.
+  - The curve is already near its floor at n ≈ 500 (J ≈ 0.16) and stays
+    flat apart from one spike. The remaining ~8% error comes from the two
+    species overlapping in feature space, not from too little data.
+- **Credit** (best: [16], λ = 1.0, 85.1%).
+  - This is the only dataset where strong regularization helps: +1.8% over
+    the best λ = 0 config. λ = 3 is worse again, so λ = 1 is the peak.
+  - There are 68 inputs, many of them sparse one-hot columns, and only about
+    590 training rows, so an unregularized network can memorize rare
+    categories.
+  - The curve falls to about 0.29 by n ≈ 240 and is flat after that, apart
+    from a few spikes from single runs.
 
 ## EC3 ensemble status
 
-`src/ensemble.py` + `experiments/run_ensemble.py` are done: each member is
-trained on its own bootstrap sample of the training fold (scaling fitted on
-that bootstrap), and the prediction is a majority vote. Ties (only possible
-on Digits) go to the earliest member in the list, which is the NN. Waiting on
-`src/random_forest.py` (Person B) and `src/knn.py` (Person C) with
-`train_model(X_train, y_train, params, n_classes, seed)`, plus their best
-params per dataset in `member_params()`.
-
-`--nn-smoke` (three NNs) was run only to test the pipeline. Those results are
-not for the report.
+- `src/ensemble.py` and `experiments/run_ensemble.py` are done.
+  - Each member trains on its own bootstrap sample of the training fold, and
+    scaling is fitted on that bootstrap sample.
+  - The prediction is a majority vote. Ties (only possible on Digits) go to
+    the earliest member in the list, which is the NN.
+- Still waiting on two modules, both with
+  `train_model(X_train, y_train, params, n_classes, seed)`:
+  - `src/random_forest.py` from Person B
+  - `src/knn.py` from Person C
+- Their best params per dataset also need to go into `member_params()`.
+- `--nn-smoke` (three NNs) only tests the pipeline. Its results are not for
+  the report.

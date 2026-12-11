@@ -8,10 +8,7 @@ Requirements: Python 3, `numpy`, `matplotlib`. No ML libraries are used.
 
 ```
 src/                  shared code + algorithm implementations
-  datasets.py         loads digits / parkinsons / rice / credit (one-hot for *_cat columns)
-  cross_validation.py stratified 10-fold splits, seed 589 (shared by every algorithm)
-  preprocessing.py    min-max scaling fitted on the training folds
-  metrics.py          accuracy, macro-F1
+  data.py             loading + one-hot, min-max scaling, stratified folds (Person A, from HW4)
   neural_network.py   Neural Network (Person A, from HW4)
   ensemble.py         EC3 majority-vote ensemble
 experiments/          one runner per algorithm
@@ -25,14 +22,14 @@ report/               report drafts
 Run from the repository root:
 
 ```
-python experiments/run_neural_network.py            # NN, all 4 datasets (~4 min on 8 cores)
+python experiments/run_neural_network.py            # NN, all 4 datasets (a few minutes on 8 cores)
 python experiments/run_neural_network.py digits     # one dataset
 python experiments/run_ensemble.py                  # EC3 (needs random_forest.py + knn.py)
 python experiments/run_ensemble.py --nn-smoke       # EC3 pipeline test with 3 NNs
 ```
 
-Note: `run_neural_network.py` rewrites `results/metrics/neural_network_*.csv`
-with only the datasets passed on the command line.
+All algorithms use `stratified_folds(y, k=10, seed=589)` from `src/data.py`
+so every algorithm sees the same folds. F1 is macro-F1.
 
 ## Shared model interface
 

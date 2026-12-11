@@ -1,187 +1,177 @@
-# Neural Network experiments for the final project (Person A).
+# Stratified 10-fold CV over a few architectures + lambdas, then a learning
+# curve for the best one. Built from Person A's HW4 experiments.py and
+# learning_curve.py.
 #
-#   python experiments/run_neural_network.py              # all four datasets
-#   python experiments/run_neural_network.py digits rice  # just some
-#
-# For every dataset:
-#   1. stratified 10-fold CV over every config in CONFIGS
-#      -> results/metrics/neural_network_folds.csv   (one row per fold/config)
-#      -> results/metrics/neural_network_summary.csv (mean/std per config)
-#   2. picks the best config (highest mean macro-F1, ties -> accuracy)
-#   3. learning curve for the best config: J on the held-out fold vs number
-#      of training examples, averaged over the 10 folds. The plot shows the
-#      unregularized J (cross-entropy only): the regularized J divides the
-#      weight penalty by the small held-out fold size, so with lambda > 0 the
-#      penalty dominates and hides how well the network predicts.
-#      -> results/figures/nn_learning_curve_<dataset>.png
+#   python experiments/run_neural_network.py            # all four datasets
+#   python experiments/run_neural_network.py credit     # just one
 
-import csv
 import os
 import sys
 from multiprocessing import Pool
 
 import numpy as np
 import matplotlib
-matplotlib.use("Agg")
+matplotlib.use("Agg")   # just save the png, don't pop up a window
 import matplotlib.pyplot as plt
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from datasets import load_dataset, DATASETS
-from cross_validation import stratified_folds, split, K, SEED
-from preprocessing import fit_minmax, apply_minmax
-from metrics import accuracy, macro_f1
-from neural_network import train_model, labels_to_Y
+from neural_network import NeuralNet
+from data import load_dataset, fit_minmax, apply_minmax, stratified_folds, labels_to_Y, FILES
 
-METRICS_DIR = os.path.join(ROOT, "results", "metrics")
-FIG_DIR = os.path.join(ROOT, "results", "figures")
+OUT_METRICS = os.path.join(ROOT, "results", "metrics")
+OUT_FIGS = os.path.join(ROOT, "results", "figures")
 
-# held fixed for every config (values that worked well in HW4)
-FIXED = dict(alpha=1.0, epochs=300, batch=32)
-
-# hidden-layer sizes x regularization lambda. Same grid on every dataset.
-CONFIGS = [
-    dict(hidden=[16], lam=0.0),
-    dict(hidden=[32], lam=0.0),
-    dict(hidden=[64], lam=0.0),
-    dict(hidden=[32, 16], lam=0.0),
-    dict(hidden=[32], lam=0.1),
-    dict(hidden=[64], lam=0.1),
-    dict(hidden=[32, 16], lam=0.1),
-    dict(hidden=[32], lam=1.0),
-    dict(hidden=[16], lam=1.0),
-    dict(hidden=[32], lam=3.0),
+# ---- things I've been tweaking ----
+K = 10
+SEED = 589            # same folds for every algorithm in the group
+EPOCHS = 300          # m, the fixed number of passes over the training set
+ALPHA = 1.0
+BATCH = 32
+CONFIGS = [           # (hidden layers, lambda); input/output sizes get added per dataset
+    ([16], 0.0),
+    ([32], 0.0),
+    ([64], 0.0),
+    ([32, 16], 0.0),
+    ([32], 0.1),
+    ([64], 0.1),
+    ([32, 16], 0.1),
+    ([32], 1.0),
+    ([16], 1.0),
+    ([32], 3.0),
 ]
 
-N_CURVE_POINTS = 25
+
+def accuracy_and_f1(y_true, y_pred):
+    # HW4 computed F1 for the positive class only. The group agreed on
+    # macro-F1, so do the same tp/fp/fn F1 for every class and average.
+    acc = np.mean(y_pred == y_true)
+    f1s = []
+    for c in np.unique(y_true):
+        tp = np.sum((y_pred == c) & (y_true == c))
+        fp = np.sum((y_pred == c) & (y_true != c))
+        fn = np.sum((y_pred != c) & (y_true == c))
+        prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+        rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+        f1s.append(2 * prec * rec / (prec + rec) if (prec + rec) > 0 else 0.0)
+    return acc, np.mean(f1s)
 
 
-def config_name(cfg):
-    return f"hidden={cfg['hidden']} lambda={cfg['lam']}"
+def make_net(n_inputs, hidden, lam, n_classes, seed):
+    n_out = 1 if n_classes == 2 else n_classes
+    return NeuralNet([n_inputs] + hidden + [n_out], lam=lam, seed=seed)
 
 
-def scaled_split(X, is_num, folds, i):
-    tr, te = split(folds, i)
-    lo, hi = fit_minmax(X[tr], is_num)   # fit on the training folds only
-    return tr, te, apply_minmax(X[tr], lo, hi), apply_minmax(X[te], lo, hi)
+def one_fold(args):
+    name, hidden, lam, i = args
+    X, y, is_num = load_dataset(name)
+    C = len(np.unique(y))
+    folds = stratified_folds(y, k=K, seed=SEED)
+    test_idx = folds[i]
+    train_idx = np.concatenate([folds[j] for j in range(K) if j != i])
+
+    # normalize using only the training part of this split
+    lo, hi = fit_minmax(X[train_idx], is_num)
+    X_tr = apply_minmax(X[train_idx], lo, hi)
+    X_te = apply_minmax(X[test_idx], lo, hi)
+
+    net = make_net(X.shape[1], hidden, lam, C, seed=SEED + i)
+    net.train(X_tr, labels_to_Y(y[train_idx], C), alpha=ALPHA, epochs=EPOCHS,
+              batch_size=BATCH, seed=SEED + i)
+    return accuracy_and_f1(y[test_idx], net.predict(X_te))
 
 
-# ---------------------------------------------------------------- CV
-def run_fold(job):
-    dataset, ci, i = job
-    X, y, is_num, classes = load_dataset(dataset)
-    folds = stratified_folds(y, K, SEED)
-    tr, te, X_tr, X_te = scaled_split(X, is_num, folds, i)
-    params = {**CONFIGS[ci], **FIXED}
-    net = train_model(X_tr, y[tr], params, len(classes), seed=SEED + i)
-    pred = net.predict(X_te)
-    return dataset, ci, i, accuracy(y[te], pred), macro_f1(y[te], pred)
+def learning_curve(name, hidden, lam):
+    # same as HW4: train a fresh network on the first n training examples and
+    # measure J on a held-out test set (one stratified fold).
+    # Plotted J is the unregularized cost: the penalty term in cost() divides
+    # by the test set size, so with lambda > 0 it hides how good the
+    # predictions are.
+    X, y, is_num = load_dataset(name)
+    C = len(np.unique(y))
+    folds = stratified_folds(y, k=K, seed=SEED)
+    test_idx = folds[0]
+    train_idx = np.concatenate(folds[1:])
 
+    # shuffle the training set once so the first n examples are a random
+    # sample and not e.g. all one class
+    rng = np.random.default_rng(SEED)
+    train_idx = rng.permutation(train_idx)
 
-# ------------------------------------------------------- learning curve
-def run_curve_fold(job):
-    # train fresh nets on the first n (shuffled) training examples of fold i,
-    # measure J on that fold's held-out examples
-    dataset, ci, i, ns = job
-    X, y, is_num, classes = load_dataset(dataset)
-    C = len(classes)
-    folds = stratified_folds(y, K, SEED)
-    tr, te, X_tr, X_te = scaled_split(X, is_num, folds, i)
-    order = np.random.default_rng(SEED + i).permutation(len(tr))
-    X_tr, y_tr = X_tr[order], y[tr][order]
-    params = {**CONFIGS[ci], **FIXED}
-    Y_te = labels_to_Y(y[te], C)
-    Js, Js_reg = [], []
-    for n in ns:
-        net = train_model(X_tr[:n], y_tr[:n], params, C, seed=SEED + i)
+    lo, hi = fit_minmax(X[train_idx], is_num)
+    X_tr = apply_minmax(X[train_idx], lo, hi)
+    X_te = apply_minmax(X[test_idx], lo, hi)
+    Y_tr = labels_to_Y(y[train_idx], C)
+    Y_te = labels_to_Y(y[test_idx], C)
+
+    step = max(5, len(train_idx) // 30 // 5 * 5)   # ~30 points, multiple of 5
+    ns, Js = [], []
+    for n in range(step, len(train_idx) + 1, step):
+        net = make_net(X.shape[1], hidden, lam, C, seed=SEED)
+        net.train(X_tr[:n], Y_tr[:n], alpha=ALPHA, epochs=EPOCHS,
+                  batch_size=BATCH, seed=SEED)
         Js.append(net.instance_costs(X_te, Y_te).mean())
-        Js_reg.append(net.cost(X_te, Y_te))
-    return Js, Js_reg
+        ns.append(n)
 
-
-def learning_curve(pool, dataset, ci):
-    X, y, _, _ = load_dataset(dataset)
-    n_train = min(len(split(stratified_folds(y, K, SEED), i)[0]) for i in range(K))
-    ns = sorted(set(np.linspace(10, n_train, N_CURVE_POINTS).astype(int)))
-    out = pool.map(run_curve_fold, [(dataset, ci, i, ns) for i in range(K)])
-    Js = np.array([o[0] for o in out])
-    Js_reg = np.array([o[1] for o in out])
-    mean, std = Js.mean(axis=0), Js.std(axis=0)
-
-    cfg = CONFIGS[ci]
+    sizes = [X.shape[1]] + hidden + [1 if C == 2 else C]
     plt.figure(figsize=(7, 4.5))
-    plt.plot(ns, mean, marker=".", label="mean over 10 folds")
-    plt.fill_between(ns, mean - std, mean + std, alpha=0.2, label="±1 std")
+    plt.plot(ns, Js, marker=".", markersize=3)
     plt.xlabel("number of training examples")
-    plt.ylabel("J on held-out fold (unregularized)")
-    plt.title(f"Neural Network, {dataset}: {config_name(cfg)}, "
-              f"alpha={FIXED['alpha']}")
+    plt.ylabel("J on test set")
+    plt.title(f"{name}: {sizes}, lambda={lam}, alpha={ALPHA}")
     plt.grid(alpha=0.3)
-    plt.legend()
-    out = os.path.join(FIG_DIR, f"nn_learning_curve_{dataset}.png")
+    out = os.path.join(OUT_FIGS, f"nn_learning_curve_{name}.png")
     plt.savefig(out, dpi=150, bbox_inches="tight")
     plt.close()
-
-    with open(os.path.join(METRICS_DIR, f"nn_learning_curve_{dataset}.csv"), "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["n_train", "J_mean", "J_std", "J_regularized_mean"])
-        for n, m, sd, r in zip(ns, mean, std, Js_reg.mean(axis=0)):
-            w.writerow([n, f"{m:.5f}", f"{sd:.5f}", f"{r:.5f}"])
+    with open(os.path.join(OUT_METRICS, f"nn_learning_curve_{name}.csv"), "w") as f:
+        f.write("n_train,J_test\n")
+        for n, J in zip(ns, Js):
+            f.write(f"{n},{J:.5f}\n")
     return out
 
 
-# ------------------------------------------------------------------ main
-def main(datasets):
-    os.makedirs(METRICS_DIR, exist_ok=True)
-    os.makedirs(FIG_DIR, exist_ok=True)
+def main(name, pool):
+    X, y, _ = load_dataset(name)
+    C = len(np.unique(y))
+    print(f"{name}: {X.shape[0]} instances, {X.shape[1]} features after one-hot")
+    print(f"alpha={ALPHA}, epochs={EPOCHS}, batch={BATCH}, k={K}\n")
 
-    jobs = [(d, ci, i) for d in datasets for ci in range(len(CONFIGS)) for i in range(K)]
-    with Pool() as pool:
-        rows = pool.map(run_fold, jobs)
+    jobs = [(name, h, lam, i) for h, lam in CONFIGS for i in range(K)]
+    scores = pool.map(one_fold, jobs)
 
-        fold_path = os.path.join(METRICS_DIR, "neural_network_folds.csv")
-        with open(fold_path, "w", newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["dataset", "algorithm", "configuration", "fold",
-                        "accuracy", "f1_score", "seed"])
-            for d, ci, i, acc, f1 in rows:
-                w.writerow([d, "neural_network", config_name(CONFIGS[ci]), i + 1,
-                            f"{acc:.5f}", f"{f1:.5f}", SEED])
+    results = []
+    print(f"{'architecture':<22}{'lambda':>8}{'acc':>18}{'F1':>18}")
+    for c, (hidden, lam) in enumerate(CONFIGS):
+        accs = np.array([s[0] for s in scores[c * K:(c + 1) * K]])
+        f1s = np.array([s[1] for s in scores[c * K:(c + 1) * K]])
+        arch = str([X.shape[1]] + hidden + [1 if C == 2 else C])
+        print(f"{arch:<22}{lam:>8}{accs.mean():>10.4f} ± {accs.std():.4f}"
+              f"{f1s.mean():>10.4f} ± {f1s.std():.4f}")
+        results.append((hidden, lam, accs, f1s))
 
-        summary, best = [], {}
-        for d in datasets:
-            print(f"\n=== {d} ===  (alpha={FIXED['alpha']}, epochs={FIXED['epochs']}, "
-                  f"batch={FIXED['batch']}, {K}-fold stratified CV)")
-            print(f"{'configuration':<28}{'accuracy':>18}{'macro-F1':>18}")
-            scored = []
-            for ci, cfg in enumerate(CONFIGS):
-                accs = np.array([r[3] for r in rows if r[0] == d and r[1] == ci])
-                f1s = np.array([r[4] for r in rows if r[0] == d and r[1] == ci])
-                scored.append((f1s.mean(), accs.mean(), ci))
-                summary.append([d, "neural_network", config_name(cfg),
-                                f"{accs.mean():.4f}", f"{accs.std():.4f}",
-                                f"{f1s.mean():.4f}", f"{f1s.std():.4f}"])
-                print(f"{config_name(cfg):<28}{accs.mean():>10.4f} ± {accs.std():.4f}"
-                      f"{f1s.mean():>10.4f} ± {f1s.std():.4f}")
-            best[d] = max(scored)[2]
-            print(f"best: {config_name(CONFIGS[best[d]])}")
+    # best = highest mean F1
+    best = max(results, key=lambda r: r[3].mean())
+    print(f"\nbest: hidden={best[0]} lambda={best[1]}")
 
-        with open(os.path.join(METRICS_DIR, "neural_network_summary.csv"), "w", newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["dataset", "algorithm", "configuration", "accuracy_mean",
-                        "accuracy_std", "f1_mean", "f1_std"])
-            w.writerows(summary)
-        with open(os.path.join(METRICS_DIR, "neural_network_best.csv"), "w", newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["dataset", "algorithm", "best_configuration"])
-            for d in datasets:
-                w.writerow([d, "neural_network", config_name(CONFIGS[best[d]])])
+    with open(os.path.join(OUT_METRICS, f"nn_{name}_folds.csv"), "w") as f:
+        f.write("dataset,algorithm,configuration,fold,accuracy,f1_score,seed\n")
+        for hidden, lam, accs, f1s in results:
+            for i in range(K):
+                f.write(f"{name},neural_network,\"hidden={hidden} lambda={lam}\","
+                        f"{i + 1},{accs[i]:.5f},{f1s[i]:.5f},{SEED}\n")
+    with open(os.path.join(OUT_METRICS, f"nn_{name}_summary.csv"), "w") as f:
+        f.write("hidden,lambda,acc_mean,acc_std,f1_mean,f1_std,best\n")
+        for hidden, lam, accs, f1s in results:
+            f.write(f"\"{hidden}\",{lam},{accs.mean():.4f},{accs.std():.4f},"
+                    f"{f1s.mean():.4f},{f1s.std():.4f},{int(hidden == best[0] and lam == best[1])}\n")
 
-        print()
-        for d in datasets:
-            print("saved", learning_curve(pool, d, best[d]))
+    print("saved", learning_curve(name, best[0], best[1]), "\n")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or DATASETS)
+    os.makedirs(OUT_METRICS, exist_ok=True)
+    os.makedirs(OUT_FIGS, exist_ok=True)
+    with Pool() as pool:
+        for name in (sys.argv[1:] or list(FILES)):
+            main(name, pool)

@@ -1,7 +1,6 @@
 # HW4 - neural net + backprop (vectorized version)
-# Implementation owner: Person A. Taken from Person A's HW4 unchanged,
-# except predict() now handles multiclass outputs and the helpers at the
-# bottom (labels_to_Y, train_model) were added for the final project.
+# Person A's HW4 nn.py. Final project changes: predict() handles multiclass
+# outputs, and train_model() at the bottom was added for the ensemble.
 #
 # Notation follows lecture: thetas[l] holds the weights going INTO layer l+2,
 # one row per neuron, and column 0 of every row is that neuron's bias weight.
@@ -152,30 +151,12 @@ class NeuralNet:
                     self.thetas[l] -= alpha * grads[l]
 
 
-# ----------------------------------------------------------------------
-# final-project helpers
-# ----------------------------------------------------------------------
-def labels_to_Y(y, n_classes):
-    # binary -> one output neuron with target 0/1 (same as HW4)
-    # multiclass -> one output neuron per class, one-hot targets
-    y = np.asarray(y)
-    if n_classes == 2:
-        return y.reshape(-1, 1).astype(float)
-    Y = np.zeros((len(y), n_classes))
-    Y[np.arange(len(y)), y] = 1.0
-    return Y
-
-
-def n_outputs(n_classes):
-    return 1 if n_classes == 2 else n_classes
-
-
 def train_model(X_train, y_train, params, n_classes, seed=0):
-    # shared interface: model = train_model(...); model.predict(X)
-    # X_train must already be scaled. params keys: hidden, lam, alpha,
-    # epochs, batch.
-    sizes = [X_train.shape[1]] + list(params["hidden"]) + [n_outputs(n_classes)]
-    net = NeuralNet(sizes, lam=params["lam"], seed=seed)
+    # shared interface for the ensemble: model = train_model(...), model.predict(X)
+    from data import labels_to_Y
+    out = 1 if n_classes == 2 else n_classes
+    net = NeuralNet([X_train.shape[1]] + list(params["hidden"]) + [out],
+                    lam=params["lam"], seed=seed)
     net.train(X_train, labels_to_Y(y_train, n_classes), alpha=params["alpha"],
               epochs=params["epochs"], batch_size=params["batch"], seed=seed)
     return net
