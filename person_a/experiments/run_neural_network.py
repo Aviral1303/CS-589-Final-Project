@@ -1,6 +1,6 @@
-# Stratified 10-fold CV over a few architectures + lambdas, then a learning
-# curve for the best one. Built from Person A's HW4 experiments.py and
-# learning_curve.py.
+# 10-fold stratified CV over a bunch of architectures + lambdas, then the
+# learning curve for the best one. Mostly my HW4 experiments.py and
+# learning_curve.py put together.
 #
 #   python person_a/experiments/run_neural_network.py            # all four datasets
 #   python person_a/experiments/run_neural_network.py credit     # just one
@@ -44,8 +44,8 @@ CONFIGS = [           # (hidden layers, lambda); input/output sizes get added pe
 
 
 def accuracy_and_f1(y_true, y_pred):
-    # HW4 computed F1 for the positive class only. The group agreed on
-    # macro-F1, so do the same tp/fp/fn F1 for every class and average.
+    # in HW4 this was F1 for class 1 only. we're using macro-F1 for the
+    # project so just do it for every class and take the mean
     acc = np.mean(y_pred == y_true)
     f1s = []
     for c in np.unique(y_true):
@@ -83,11 +83,10 @@ def one_fold(args):
 
 
 def learning_curve(name, hidden, lam):
-    # same as HW4: train a fresh network on the first n training examples and
-    # measure J on a held-out test set (one stratified fold).
-    # Plotted J is the unregularized cost: the penalty term in cost() divides
-    # by the test set size, so with lambda > 0 it hides how good the
-    # predictions are.
+    # same as HW4: train a new network on the first n training examples and
+    # check J on a held-out fold.
+    # plotting J without the regularization part, otherwise with lambda > 0
+    # the penalty (divided by the small test set size) takes over the plot
     X, y, is_num = load_dataset(name)
     C = len(np.unique(y))
     folds = stratified_folds(y, k=K, seed=SEED)

@@ -1,6 +1,6 @@
 # HW4 - neural net + backprop (vectorized version)
-# Person A's HW4 nn.py. Final project changes: predict() handles multiclass
-# outputs, and train_model() at the bottom was added for the ensemble.
+# (from HW4. only changes: predict() works for multiclass now, and
+# train_model() at the bottom so the ensemble can use it)
 #
 # Notation follows lecture: thetas[l] holds the weights going INTO layer l+2,
 # one row per neuron, and column 0 of every row is that neuron's bias weight.
@@ -152,7 +152,7 @@ class NeuralNet:
 
 
 def train_model(X_train, y_train, params, n_classes, seed=0):
-    # shared interface for the ensemble: model = train_model(...), model.predict(X)
+    # same train_model(...) / predict(X) setup B and C use, for the ensemble
     from data import labels_to_Y
     out = 1 if n_classes == 2 else n_classes
     net = NeuralNet([X_train.shape[1]] + list(params["hidden"]) + [out],

@@ -1,7 +1,6 @@
 # loading datasets, one-hot encoding, normalization, stratified k-fold
-# (Person A's HW4 data.py. Final project changes: data folder, the label can
-# be "label" or "Diagnosis" and can be a string, labels_to_Y handles
-# multiclass.)
+# (my data.py from HW4, changed a bit for the new datasets: parkinsons label
+# is "Diagnosis", rice labels are strings, digits needs multiclass targets)
 
 import csv
 import os

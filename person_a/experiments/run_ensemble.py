@@ -1,16 +1,11 @@
-# EC3 ensemble experiments (Person A).
+# runs the EC3 ensemble with 10-fold CV on the 4 datasets (same folds as
+# everything else). each model uses its best params for that dataset.
 #
-#   python person_a/experiments/run_ensemble.py             # NN + Random Forest + k-NN
-#   python person_a/experiments/run_ensemble.py --nn-smoke  # 3 NNs only, pipeline test
+#   python person_a/experiments/run_ensemble.py
+#   python person_a/experiments/run_ensemble.py --nn-smoke   # 3 NNs, just to test it runs
 #
-# Stratified 10-fold CV (same folds as every other algorithm) on the four
-# required datasets. Each member uses its best hyperparameters per dataset.
-#
-# Needs from Person B: person_b/src/random_forest.py with train_model(...)
-# Needs from Person C: person_c/src/knn.py with train_model(...)
-# (any person_*/src folder in the repo is searched)
-# (signature in src/ensemble.py). Fill in their best params in
-# member_params() once their tuning results are in.
+# still need random_forest.py from B and knn.py from C (in person_b/src and
+# person_c/src), plus their best params in member_params().
 
 import csv
 import importlib
@@ -22,7 +17,7 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
-# teammates' code: any person_*/src folder next to this one
+# so we can import B's and C's code from their folders
 REPO = os.path.join(ROOT, "..")
 for d in sorted(os.listdir(REPO)):
     if d.startswith("person_") and os.path.isdir(os.path.join(REPO, d, "src")):
@@ -41,7 +36,7 @@ SMOKE = "--nn-smoke" in sys.argv
 
 
 def best_nn_params(dataset):
-    # best row of the NN summary written by run_neural_network.py
+    # read the best NN config from run_neural_network.py's output
     with open(os.path.join(METRICS_DIR, f"nn_{dataset}_summary.csv")) as f:
         row = next(r for r in csv.DictReader(f) if r["best"] == "1")
     hidden = [int(h) for h in row["hidden"].strip("[]").split(",")]
@@ -62,12 +57,12 @@ def member_params(dataset):
     except ModuleNotFoundError as e:
         raise SystemExit(f"{e}: add it to person_b/src or person_c/src (see person_a/src/ensemble.py for the "
                          "train_model interface), or run with --nn-smoke")
-    # TODO(Person B / Person C): replace with your best config per dataset
+    # TODO B / C: put your best params for each dataset here
     rf_params = {"digits": None, "parkinsons": None, "rice": None, "credit": None}[dataset]
     knn_params = {"digits": None, "parkinsons": None, "rice": None, "credit": None}[dataset]
     if rf_params is None or knn_params is None:
         raise SystemExit(f"fill in Random Forest / k-NN params for {dataset} in member_params()")
-    # strongest member first: it breaks multiclass ties
+    # NN first since it breaks ties on digits
     return [
         ("neural_network", neural_network.train_model, nn),
         ("random_forest", rf.train_model, rf_params),
@@ -91,7 +86,7 @@ def run_fold(job):
 
 
 def main(datasets):
-    for d in datasets:      # fail fast before spawning workers
+    for d in datasets:      # crash here instead of inside the pool
         member_params(d)
     with Pool() as pool:
         rows = pool.map(run_fold, [(d, i) for d in datasets for i in range(K)])
