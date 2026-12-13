@@ -88,10 +88,19 @@ def main(datasets):
 
     name = "ensemble"
     os.makedirs(METRICS_DIR, exist_ok=True)
-    with open(os.path.join(METRICS_DIR, f"{name}_folds.csv"), "w", newline="") as f:
+    path = os.path.join(METRICS_DIR, f"{name}_folds.csv")
+    # all datasets share one csv, so keep the rows of datasets we didn't rerun
+    # (otherwise running just one dataset wipes the others)
+    old = []
+    if os.path.exists(path):
+        with open(path) as f:
+            old = [r for r in csv.reader(f)][1:]
+        old = [r for r in old if r[0] not in datasets]
+    with open(path, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["dataset", "algorithm", "configuration", "fold",
                     "accuracy", "f1_score", "seed"])
+        w.writerows(old)
         for d, i, acc, f1, members in rows:
             w.writerow([d, name, "+".join(members), i + 1, f"{acc:.5f}", f"{f1:.5f}", SEED])
             for m, (macc, mf1) in members.items():
