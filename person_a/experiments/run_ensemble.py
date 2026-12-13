@@ -3,8 +3,7 @@
 #
 #   python person_a/experiments/run_ensemble.py
 #
-# still need random_forest.py from B (in person_b/src) and B's best params in
-# member_params(). knn comes from person_c/src/knn.py.
+# random_forest comes from person_b/src, knn from person_c/src.
 
 import csv
 import importlib
@@ -50,8 +49,9 @@ def member_params(dataset):
     except ModuleNotFoundError as e:
         raise SystemExit(f"{e}: needs to be in person_b/src or person_c/src (see "
                          "person_a/src/ensemble.py for the train_model interface)")
-    # TODO B: put your best params for each dataset here
-    rf_params = {"digits": None, "parkinsons": None, "rice": None, "credit": None}[dataset]
+    # best Random Forest setting per dataset, from person_b/results/metrics/rf_<dataset>_summary.csv
+    rf_params = {"digits": {"ntree": 50, "min_size": 1}, "parkinsons": {"ntree": 100, "min_size": 10},
+                 "rice": {"ntree": 50, "min_size": 20}, "credit": {"ntree": 50, "min_size": 1}}[dataset]
     # best k with min-max scaling (the ensemble min-max scales everything),
     # from person_c/results/metrics/knn_<dataset>_folds.csv
     knn_params = {"digits": {"k": 3}, "parkinsons": {"k": 1}, "rice": {"k": 49}, "credit": {"k": 7}}[dataset]
