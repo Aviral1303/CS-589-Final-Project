@@ -240,14 +240,48 @@ most for Credit, where λ = 5.
     overlap, a big-k majority vote is also a more stable estimate than a
     network trained by gradient descent on 1,300 rows.
 
-## EC3 ensemble status
+## EC3 ensemble (NN + Random Forest + k-NN)
 
-- `src/ensemble.py` and `experiments/run_ensemble.py` are done.
-  - Each member is trained on its own bootstrap sample of the training fold,
-    with scaling fitted on that bootstrap.
-  - The prediction is a majority vote. Ties (only possible on Digits) go to
-    the earliest member in the list, which is the NN.
-- k-NN is wired in using Soham's `train_model`, with the best k under min-max
-  scaling: digits 3, parkinsons 1, rice 49, credit 7.
-- Still waiting on Person B's `random_forest.py` and their best params for
-  each dataset.
+Setup:
+- Code is `src/ensemble.py` and `experiments/run_ensemble.py`. Results are in
+  `results/metrics/ensemble_folds.csv` (ensemble rows plus one row per member per fold).
+- Same 10 stratified folds as everything else (seed 589), on the 4 required datasets.
+- Each member is trained on its own bootstrap sample of the training fold, with
+  min-max scaling fitted on that bootstrap. So the members see different data,
+  like bagging but with different algorithms.
+- Prediction is a plain majority vote. If all 3 disagree (only possible on
+  Digits) we take the NN's vote since it is first in the list.
+- Each member uses its best setting for that dataset:
+  - NN: best config from `nn_<dataset>_summary.csv`
+  - Random Forest (Aryaman's code): digits ntree 50 / min size 1, parkinsons 100 / 10,
+    rice 50 / 20, credit 50 / 1
+  - k-NN (Soham's code): best k under min-max scaling, digits 3, parkinsons 1,
+    rice 49, credit 7
+
+Results (mean over 10 folds, accuracy / macro-F1). The member columns are the
+members inside the ensemble, so they are trained on bootstraps:
+
+| Dataset | Ensemble | NN member | RF member | k-NN member |
+|---|---|---|---|---|
+| Digits | 0.9828 / 0.9828 | 0.9756 / 0.9757 | 0.9694 / 0.9694 | 0.9844 / 0.9844 |
+| Parkinson's | 0.9370 / 0.9089 | 0.8542 / 0.8085 | 0.9062 / 0.8685 | 0.9439 / 0.9274 |
+| Rice | 0.9255 / 0.9238 | 0.9268 / 0.9252 | 0.9255 / 0.9239 | 0.9220 / 0.9202 |
+| Credit | 0.8638 / 0.8627 | 0.8623 / 0.8609 | 0.8621 / 0.8601 | 0.8423 / 0.8407 |
+
+What we see:
+- The ensemble is only the best on Credit, and only by a little (~0.002 F1).
+  On the other 3 it lands between its best and worst member.
+- Digits and Parkinson's: k-NN is clearly the strongest member, and the other
+  two sometimes outvote it when they are both wrong, so the vote pulls it down.
+  On Parkinson's the NN member is much weaker (0.81 F1), which hurts the most.
+- Rice: all three members are within ~0.005 of each other and make mostly the
+  same mistakes (the two rice classes overlap), so voting can't fix much.
+- Credit: the errors are less correlated (k-NN is worse but wrong on different
+  rows), which is when majority voting actually helps.
+- Compared to the full-data single algorithms, the ensemble never beats the
+  best one (k-NN on Digits 0.9900, Parkinson's 0.9488, Credit 0.8718; RF on Rice
+  0.9263). Part of that is the bootstrap: each member only sees ~63% unique
+  training rows, so every member is a bit weaker than its full-data version.
+- So for these datasets, combining 3 different algorithms with a simple vote
+  wasn't worth it. It would probably need weighted voting or members that are
+  closer in accuracy.
