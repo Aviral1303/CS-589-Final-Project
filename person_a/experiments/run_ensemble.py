@@ -6,7 +6,6 @@
 # random_forest comes from person_b/src, knn from person_c/src.
 
 import csv
-import importlib
 import os
 import sys
 from multiprocessing import Pool
@@ -25,6 +24,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import load_dataset, stratified_folds
 from ensemble import MajorityVoteEnsemble
 import neural_network
+import random_forest
+import knn
 from run_neural_network import K, SEED, ALPHA, EPOCHS, BATCH, accuracy_and_f1
 
 FIXED = dict(alpha=ALPHA, epochs=EPOCHS, batch=BATCH)
@@ -43,24 +44,16 @@ def best_nn_params(dataset):
 
 def member_params(dataset):
     nn = best_nn_params(dataset)
-    try:
-        rf = importlib.import_module("random_forest")
-        knn = importlib.import_module("knn")
-    except ModuleNotFoundError as e:
-        raise SystemExit(f"{e}: needs to be in person_b/src or person_c/src (see "
-                         "person_a/src/ensemble.py for the train_model interface)")
     # best Random Forest setting per dataset, from person_b/results/metrics/rf_<dataset>_summary.csv
     rf_params = {"digits": {"ntree": 50, "min_size": 1}, "parkinsons": {"ntree": 100, "min_size": 10},
                  "rice": {"ntree": 50, "min_size": 20}, "credit": {"ntree": 50, "min_size": 1}}[dataset]
     # best k with min-max scaling (the ensemble min-max scales everything),
     # from person_c/results/metrics/knn_<dataset>_folds.csv
     knn_params = {"digits": {"k": 3}, "parkinsons": {"k": 1}, "rice": {"k": 49}, "credit": {"k": 7}}[dataset]
-    if rf_params is None:
-        raise SystemExit(f"fill in the Random Forest params for {dataset} in member_params()")
     # NN first since it breaks ties on digits
     return [
         ("neural_network", neural_network.train_model, nn),
-        ("random_forest", rf.train_model, rf_params),
+        ("random_forest", random_forest.train_model, rf_params),
         ("knn", knn.train_model, knn_params),
     ]
 
@@ -81,8 +74,6 @@ def run_fold(job):
 
 
 def main(datasets):
-    for d in datasets:      # crash here instead of inside the pool
-        member_params(d)
     with Pool() as pool:
         rows = pool.map(run_fold, [(d, i) for d in datasets for i in range(K)])
 

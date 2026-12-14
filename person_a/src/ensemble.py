@@ -9,8 +9,7 @@
 # (n draws with replacement). the test fold is never touched here.
 #
 # ties can only happen on digits (3 models, 10 classes). in that case we go
-# with whichever tied class the first model in the list voted for, so put
-# the best model first.
+# with whichever tied class the first model in the list voted for (the NN).
 
 import numpy as np
 

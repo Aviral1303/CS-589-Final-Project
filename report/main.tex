@@ -6,6 +6,8 @@
 \usepackage{amsmath}
 \usepackage{float}
 \usepackage{caption}
+\usepackage{needspace}
+\usepackage{placeins}
 \usepackage[hidelinks]{hyperref}
 
 % figures live in each person's results folder
@@ -14,6 +16,8 @@
 % extra credit has to be marked in red
 \newcommand{\ec}[1]{\textcolor{red}{\textbf{#1}}}
 \newcommand{\owner}[1]{\noindent\textit{Implementation used: #1.}\par\medskip}
+\newcommand{\graph}[3]{\begin{figure}[htbp]\centering
+  \includegraphics[width=0.68\textwidth]{#1}\caption{#2}\label{#3}\end{figure}}
 
 \title{COMPSCI 589 Final Project}
 \author{Aviral Poddar \and Aryaman Goenka \and Soham Sinha}
@@ -92,6 +96,8 @@ No ML libraries were used, only \texttt{numpy} and \texttt{matplotlib}.
 In every table the best setting is in \textbf{bold}.
 
 % =====================================================================
+\FloatBarrier
+\needspace{0.35\textheight}
 \section{The Hand-Written Digits Dataset}
 
 \subsection{Neural Network}
@@ -107,10 +113,14 @@ In every table the best setting is in \textbf{bold}.
         $\lambda = 10$.
   \item \textbf{Learning curve (Fig.~\ref{fig:nn-digits}).} J on the test fold drops fast,
         from $\approx 1.16$ at $n = 50$ to $\approx 0.38$ at $n = 300$, then keeps falling
-        slowly to $\approx 0.16$ at the full training set. It has not completely flattened,
-        so more data would still help a little.
+        slowly to $\approx 0.16$ at $n \approx 1300$ and stays there. The curve is nearly flat
+        at the end, so more data would only help a little.
 \end{itemize}
 
+\graph{nn_learning_curve_digits}{NN learning curve on Digits (best setting).}{fig:nn-digits}
+
+\FloatBarrier
+\needspace{0.35\textheight}
 \subsection{Random Forest}
 \owner{Aryaman Goenka's HW3 random forest}
 
@@ -127,6 +137,10 @@ In every table the best setting is in \textbf{bold}.
         so there is no noise to protect against, and small leaves carry useful detail.
 \end{itemize}
 
+\graph{rf_digits}{Random Forest on Digits: accuracy and macro-F1 vs ntree.}{fig:rf-digits}
+
+\FloatBarrier
+\needspace{0.35\textheight}
 \subsection{\ec{$k$-NN (Extra Credit \#1)}}
 \owner{Soham Sinha's HW1 $k$-NN}
 
@@ -135,24 +149,17 @@ In every table the best setting is in \textbf{bold}.
 \begin{itemize}
   \item Easiest dataset for $k$-NN: 99.0\% at $k = 3$. Accuracy drops steadily as $k$ grows,
         because bigger neighborhoods start including similar-looking digits (3/8/9).
-  \item The pixels are all on the same 0--16 scale, so no scaling and min-max are the same.
+  \item The pixels are all on the same 0--16 scale, so no scaling and min-max are almost
+        the same (0.9900 vs 0.9894; min-max only differs because some pixels never reach 16).
         z-score is worse: border pixels are almost always 0, so their std is tiny and
         z-score blows up meaningless differences in them.
 \end{itemize}
 
-\begin{figure}[H]\centering
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{nn_learning_curve_digits}
-    \caption{NN learning curve.}\label{fig:nn-digits}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{rf_digits}
-    \caption{RF vs ntree.}\label{fig:rf-digits}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{knn_digits}
-    \caption{$k$-NN vs $k$.}\label{fig:knn-digits}\end{minipage}
-\end{figure}
+\graph{knn_digits}{$k$-NN on Digits: training accuracy, test accuracy and test macro-F1 vs $k$.}{fig:knn-digits}
 
 % =====================================================================
+\FloatBarrier
+\needspace{0.35\textheight}
 \section{The Oxford Parkinson's Disease Detection Dataset}
 
 \subsection{Neural Network}
@@ -175,6 +182,10 @@ In every table the best setting is in \textbf{bold}.
         set without flattening. The network is still limited by how little data there is.
 \end{itemize}
 
+\graph{nn_learning_curve_parkinsons}{NN learning curve on Parkinson's (best setting).}{fig:nn-park}
+
+\FloatBarrier
+\needspace{0.35\textheight}
 \subsection{Random Forest}
 \owner{Aryaman Goenka's HW3 random forest}
 
@@ -190,6 +201,10 @@ In every table the best setting is in \textbf{bold}.
         bars are wide.
 \end{itemize}
 
+\graph{rf_parkinsons}{Random Forest on Parkinson's: accuracy and macro-F1 vs ntree.}{fig:rf-park}
+
+\FloatBarrier
+\needspace{0.35\textheight}
 \subsection{\ec{$k$-NN (Extra Credit \#1)}}
 \owner{Soham Sinha's HW1 $k$-NN}
 
@@ -203,23 +218,15 @@ In every table the best setting is in \textbf{bold}.
         31 people) and CV splits rows, not people. So the nearest neighbor of a test
         recording is usually another recording of the same person, which probably makes
         this result a bit optimistic for a completely new person.
-  \item Scaling matters a lot: without it the frequency attributes ($\sim$90--590 Hz) swamp
+  \item Scaling matters a lot: without it the frequency attributes ($\sim$65--590 Hz) swamp
         the jitter attributes ($\sim$0.00001), and F1 drops to 0.81.
 \end{itemize}
 
-\begin{figure}[H]\centering
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{nn_learning_curve_parkinsons}
-    \caption{NN learning curve.}\label{fig:nn-park}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{rf_parkinsons}
-    \caption{RF vs ntree.}\label{fig:rf-park}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{knn_parkinsons}
-    \caption{$k$-NN vs $k$.}\label{fig:knn-park}\end{minipage}
-\end{figure}
+\graph{knn_parkinsons}{$k$-NN on Parkinson's: training accuracy, test accuracy and test macro-F1 vs $k$.}{fig:knn-park}
 
 % =====================================================================
+\FloatBarrier
+\needspace{0.35\textheight}
 \section{The Rice Grains Dataset}
 
 \subsection{Neural Network}
@@ -235,6 +242,10 @@ In every table the best setting is in \textbf{bold}.
         error comes from the two species overlapping, not from a lack of data.
 \end{itemize}
 
+\graph{nn_learning_curve_rice}{NN learning curve on Rice (best setting).}{fig:nn-rice}
+
+\FloatBarrier
+\needspace{0.35\textheight}
 \subsection{Random Forest}
 \owner{Aryaman Goenka's HW3 random forest}
 
@@ -250,6 +261,10 @@ In every table the best setting is in \textbf{bold}.
         average out.
 \end{itemize}
 
+\graph{rf_rice}{Random Forest on Rice: accuracy and macro-F1 vs ntree.}{fig:rf-rice}
+
+\FloatBarrier
+\needspace{0.35\textheight}
 \subsection{\ec{$k$-NN (Extra Credit \#1)}}
 \owner{Soham Sinha's HW1 $k$-NN}
 
@@ -265,19 +280,11 @@ In every table the best setting is in \textbf{bold}.
         features allow.
 \end{itemize}
 
-\begin{figure}[H]\centering
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{nn_learning_curve_rice}
-    \caption{NN learning curve.}\label{fig:nn-rice}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{rf_rice}
-    \caption{RF vs ntree.}\label{fig:rf-rice}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{knn_rice}
-    \caption{$k$-NN vs $k$.}\label{fig:knn-rice}\end{minipage}
-\end{figure}
+\graph{knn_rice}{$k$-NN on Rice: training accuracy, test accuracy and test macro-F1 vs $k$.}{fig:knn-rice}
 
 % =====================================================================
+\FloatBarrier
+\needspace{0.35\textheight}
 \section{The Credit Approval Dataset}
 
 \subsection{Neural Network}
@@ -295,6 +302,10 @@ In every table the best setting is in \textbf{bold}.
         $\approx 0.70$ at $n = 15$ to $\approx 0.35$ at $n \approx 300$, then flattens.
 \end{itemize}
 
+\graph{nn_learning_curve_credit}{NN learning curve on Credit Approval (best setting).}{fig:nn-credit}
+
+\FloatBarrier
+\needspace{0.35\textheight}
 \subsection{Random Forest}
 \owner{Aryaman Goenka's HW3 random forest}
 
@@ -311,6 +322,10 @@ In every table the best setting is in \textbf{bold}.
         the NN and $k$-NN have to one-hot encode them.
 \end{itemize}
 
+\graph{rf_credit}{Random Forest on Credit Approval: accuracy and macro-F1 vs ntree.}{fig:rf-credit}
+
+\FloatBarrier
+\needspace{0.35\textheight}
 \subsection{\ec{$k$-NN (Extra Credit \#1)}}
 \owner{Soham Sinha's HW1 $k$-NN}
 
@@ -325,19 +340,11 @@ In every table the best setting is in \textbf{bold}.
   \item $k = 1$ overfits (0.81); from $k = 5$ on everything is within one std of the best.
 \end{itemize}
 
-\begin{figure}[H]\centering
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{nn_learning_curve_credit}
-    \caption{NN learning curve.}\label{fig:nn-credit}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{rf_credit}
-    \caption{RF vs ntree.}\label{fig:rf-credit}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{knn_credit}
-    \caption{$k$-NN vs $k$.}\label{fig:knn-credit}\end{minipage}
-\end{figure}
+\graph{knn_credit}{$k$-NN on Credit Approval: training accuracy, test accuracy and test macro-F1 vs $k$.}{fig:knn-credit}
 
 % =====================================================================
+\FloatBarrier
+\needspace{0.35\textheight}
 \section{Summary of Results}
 
 Best setting of each algorithm on each dataset (mean over the 10 folds). The best value of
@@ -355,11 +362,13 @@ each metric on each dataset is highlighted in gray. Extra credit rows are in red
   \item The NN is never the best, but it is close on everything except Parkinson's, where 175
         training rows are not enough for it and its F1 is about 0.13 below $k$-NN's.
   \item Credit is the only dataset with categorical attributes, and it is the one where the
-        trees win. On the all-numerical datasets the distance-based method does best once the
-        features are scaled.
+        trees win. On the all-numerical datasets the distance-based method does best (on Parkinson's
+        and Rice only after the features are scaled).
 \end{itemize}
 
 % =====================================================================
+\FloatBarrier
+\needspace{0.35\textheight}
 \section{Extra Credit}
 
 \subsection{\ec{Extra Credit \#1: an additional algorithm ($k$-NN)}}
@@ -369,6 +378,8 @@ we evaluated Soham Sinha's HW1 $k$-NN on all four datasets with the same folds, 
 hyperparameter settings per dataset and one graph per dataset. The results are in the
 ``$k$-NN'' subsections of Sections 1--4 and in Table~\ref{tab:summary}.
 
+\FloatBarrier
+\needspace{0.35\textheight}
 \subsection{\ec{Extra Credit \#2: a new dataset (CMC)}}
 \owner{dataset found and prepared by Soham Sinha; NN by Aviral Poddar, Random Forest by Aryaman Goenka, $k$-NN by Soham Sinha}
 
@@ -387,41 +398,35 @@ kinds of attributes and more than two classes:
 \begin{table}[H]\centering\small \input{tables/summary_cmc}
 \caption{Best setting of each algorithm on CMC.}\end{table}
 
-\begin{table}[H]\centering\small
-\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{tables/nn_cmc}}\end{minipage}\hfill
-\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{tables/rf_cmc}}\end{minipage}
-\caption{NN (left) and Random Forest (right, accuracy / macro-F1) on CMC.}\end{table}
+\begin{table}[H]\centering\small \input{tables/nn_cmc} \caption{NN on CMC.}\end{table}
+
+\begin{table}[H]\centering\small \input{tables/rf_cmc}
+\caption{Random Forest on CMC (accuracy / macro-F1).}\end{table}
 
 \begin{table}[H]\centering\small \input{tables/knn_cmc} \caption{$k$-NN on CMC.}\end{table}
-
-\begin{figure}[H]\centering
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{nn_learning_curve_cmc}
-    \caption{NN learning curve.}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{rf_cmc}
-    \caption{RF vs ntree.}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering
-    \includegraphics[width=\linewidth]{knn_cmc}
-    \caption{$k$-NN vs $k$.}\end{minipage}
-\end{figure}
 
 \begin{itemize}
   \item CMC is by far the hardest dataset. Always predicting ``no use'' gives 0.427
         accuracy, and the best we get is 0.547 ($k$-NN). The classes overlap heavily: 62
         attribute combinations appear in the file with more than one label.
-  \item \textbf{$k$-NN} needs a big neighborhood ($k = 33$) because of the overlap. It works
-        best unscaled: then age and number of children dominate the distance, and those two
+  \item \textbf{$k$-NN} (Fig.~\ref{fig:knn-cmc}) needs a big neighborhood ($k = 33$) because of the overlap. It works
+        best unscaled (z-score is almost tied): then age and number of children dominate the distance, and those two
         seem to carry most of the signal. Min-max makes them count the same as each one-hot
         column and is clearly worse.
   \item \textbf{NN.} Any regularization lowers F1. At $\lambda = 1$ accuracy goes up slightly
         but F1 drops because the network leans towards the largest class (recall for ``no
         use'' goes from 0.60 to 0.71, for ``long-term'' from 0.41 to 0.33). The learning curve
-        is still going down at the full training set, so more data would help.
+        (Fig.~\ref{fig:nn-cmc}) is still going down at the full training set, so more data would help.
   \item \textbf{Random Forest.} Like on Rice, stopping early helps (min. size 20) and more
-        than 25 trees adds nothing. The limit is the data, not the variance of the trees.
+        than 25 trees adds nothing (Fig.~\ref{fig:rf-cmc}). The limit is the data, not the variance of the trees.
 \end{itemize}
 
+\graph{knn_cmc}{$k$-NN on CMC: training accuracy, test accuracy and test macro-F1 vs $k$.}{fig:knn-cmc}
+\graph{nn_learning_curve_cmc}{NN learning curve on CMC (best setting).}{fig:nn-cmc}
+\graph{rf_cmc}{Random Forest on CMC: accuracy and macro-F1 vs ntree.}{fig:rf-cmc}
+
+\FloatBarrier
+\needspace{0.35\textheight}
 \subsection{\ec{Extra Credit \#3: ensemble of NN, Random Forest and $k$-NN}}
 \owner{ensemble code by Aviral Poddar, using Aviral Poddar's NN, Aryaman Goenka's Random Forest and Soham Sinha's $k$-NN}
 
@@ -457,6 +462,8 @@ bootstraps, so they are a bit weaker than in Sections 1--4.}\end{table}
         weighted voting or members with closer accuracy would probably do better.
 \end{itemize}
 
+\FloatBarrier
+\needspace{0.35\textheight}
 \subsection{\ec{Extra Credit \#4: Extra Trees (a Random Forest variant)}}
 \owner{Aryaman Goenka, built on his HW3 decision tree / random forest}
 
@@ -483,11 +490,12 @@ settings, folds and selection rule as the Random Forest.
 \caption{Extra Trees (accuracy / macro-F1).}\end{table}
 
 \begin{figure}[H]\centering
-  \includegraphics[width=0.24\textwidth]{et_digits}\hfill
-  \includegraphics[width=0.24\textwidth]{et_parkinsons}\hfill
-  \includegraphics[width=0.24\textwidth]{et_rice}\hfill
-  \includegraphics[width=0.24\textwidth]{et_credit}
-  \caption{Extra Trees vs ntree: Digits, Parkinson's, Rice, Credit.}
+  \includegraphics[width=0.49\textwidth]{et_digits}\hfill
+  \includegraphics[width=0.49\textwidth]{et_parkinsons}\par\medskip
+  \includegraphics[width=0.49\textwidth]{et_rice}\hfill
+  \includegraphics[width=0.49\textwidth]{et_credit}
+  \caption{Extra Trees: accuracy and macro-F1 vs ntree on Digits, Parkinson's (top), Rice and
+  Credit Approval (bottom).}\label{fig:et}
 \end{figure}
 
 \begin{itemize}
@@ -506,6 +514,8 @@ settings, folds and selection rule as the Random Forest.
 
 % =====================================================================
 \appendix
+\FloatBarrier
+\needspace{0.35\textheight}
 \section{Who did what}
 
 \begin{itemize}
@@ -518,6 +528,8 @@ settings, folds and selection rule as the Random Forest.
   \item Everyone: the shared folds and metrics, checking each other's code, and this report.
 \end{itemize}
 
+\FloatBarrier
+\needspace{0.35\textheight}
 \section{Code and how to run it}
 
 It only needs Python 3 with \texttt{numpy} and \texttt{matplotlib}. Run from the
@@ -530,12 +542,12 @@ python person_b/experiments/run_random_forest.py   # RF (~1.5 min)
 python person_b/experiments/run_extra_trees.py     # EC4 (~1.5 min)
 python person_c/experiments/run_knn.py             # EC1 (~1.5 min)
 python person_a/experiments/run_ensemble.py        # EC3, after the NN
-python report/make_tables.py                       # report tables
 \end{verbatim}}
 
 Every script uses the same stratified 10-fold split (seed 589), so the results are
-reproducible. Fold-level results are written to the metrics folder inside each person's results folder, and
-graphs to the figures folder next to it. Every number in this report is generated from those files by
-the \texttt{make\_tables.py} script in the \texttt{report} folder.
+reproducible. Each script prints the mean $\pm$ std of accuracy and macro-F1 for every setting,
+and writes the fold-level results to \texttt{results/metrics} and the graphs to
+\texttt{results/figures} inside that person's folder. All tables in this report were built from
+those result files.
 
 \end{document}

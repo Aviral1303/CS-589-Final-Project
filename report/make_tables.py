@@ -181,8 +181,8 @@ def main():
 
     summary([("Neural Network", nn), ("Random Forest", rf),
              ("\\textcolor{red}{$k$-NN (EC1)}", knn),
-             ("\\textcolor{red}{Extra Trees (EC4)}", et),
-             ("\\textcolor{red}{Ensemble (EC3)}", ens)], DATASETS, "summary")
+             ("\\textcolor{red}{Ensemble (EC3)}", ens),
+             ("\\textcolor{red}{Extra Trees (EC4)}", et)], DATASETS, "summary")
     summary([("Neural Network", nn), ("Random Forest", rf), ("$k$-NN", knn)], ["cmc"], "summary_cmc")
     print("tables written to", OUT)
 
