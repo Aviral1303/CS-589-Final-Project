@@ -317,6 +317,19 @@ So the conclusions above hold. It barely matters on the other datasets: with a d
 Credit give exactly the same fold results. On Digits it changes at most 2 predictions in a fold, and
 the best setting stays the same.
 
-**Other algorithms on CMC.** EC2 asks for more than one algorithm. Following the work split, Person A
-(Neural Network) and Person B (Random Forest) run their own implementations on `person_c/data/cmc.csv`
-with the same folds (`stratified_folds(y, 10, 589)` with labels mapped to 0/1/2).
+**Other algorithms on CMC.** EC2 asks for more than one algorithm, so Person A (Aviral Poddar's
+Neural Network) and Person B (Aryaman Goenka's Random Forest) also ran on `person_c/data/cmc.csv`,
+with the same folds (`stratified_folds(y, 10, 589)`, labels mapped to 0/1/2). Best setting of each:
+
+| Algorithm | Best setting | Accuracy | Macro-F1 |
+|---|---|---|---|
+| k-NN | k = 33, no scaling | **0.5472 ± 0.0307** | **0.5201 ± 0.0385** |
+| Neural Network | [32], λ = 0 | 0.5147 ± 0.0392 | 0.4943 ± 0.0419 |
+| Random Forest | ntree 25, min. size 20 | 0.5276 ± 0.0356 | 0.4935 ± 0.0384 |
+
+- k-NN is the best on both metrics. The NN and Random Forest are tied on macro-F1.
+- All three are only 9–12 points above always predicting "no use" (0.427). The class overlap limits
+  every algorithm, not just k-NN.
+- k-NN probably wins because, unscaled, age and number of children dominate its distance. The NN
+  gets min-max scaled inputs where those two count the same as each one-hot column, and the trees
+  pick from random subsets of the 9 attributes, so they often split on weaker ones.

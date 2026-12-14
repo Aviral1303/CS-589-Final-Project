@@ -1,0 +1,541 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+% figures live in each person's results folder
+\graphicspath{{../person_a/results/figures/}{../person_b/results/figures/}{../person_c/results/figures/}}
+
+% extra credit has to be marked in red
+\newcommand{\ec}[1]{\textcolor{red}{\textbf{#1}}}
+\newcommand{\owner}[1]{\noindent\textit{Implementation used: #1.}\par\medskip}
+
+\title{COMPSCI 589 Final Project}
+\author{Aviral Poddar \and Aryaman Goenka \and Soham Sinha}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Overview}
+
+We compared the algorithms we implemented during the semester on the four required datasets
+(Digits, Parkinson's, Rice and Credit Approval) and on one dataset we picked ourselves (CMC).
+No ML libraries were used, only \texttt{numpy} and \texttt{matplotlib}.
+
+\begin{itemize}
+  \item \textbf{Neural Network} (required): Aviral Poddar's HW4 implementation.
+  \item \textbf{Random Forest} (required): Aryaman Goenka's HW3 implementation.
+  \item \ec{$k$-NN (Extra Credit \#1)}: Soham Sinha's HW1 implementation.
+  \item \ec{New dataset CMC (Extra Credit \#2)}: found and prepared by Soham Sinha, run with all three algorithms.
+  \item \ec{Ensemble of NN + RF + $k$-NN (Extra Credit \#3)}: written by Aviral Poddar on top of all three implementations.
+  \item \ec{Extra Trees (Extra Credit \#4)}: written by Aryaman Goenka as a variant of his HW3 Random Forest.
+\end{itemize}
+
+\subsection*{Shared evaluation setup}
+
+\begin{itemize}
+  \item \textbf{Stratified 10-fold cross-validation.} Each class is shuffled and dealt out
+        into 10 folds with seed 589. All algorithms use exactly the same folds (we checked
+        this fold by fold), so the numbers can be compared directly.
+  \item \textbf{Metrics.} Accuracy and macro-F1 (F1 of each class, one-vs-rest, averaged with
+        equal weight). We report the mean $\pm$ std over the 10 folds.
+  \item \textbf{Picking the best setting.} For every algorithm, the setting with the highest
+        mean macro-F1. We used F1 and not accuracy because of Parkinson's: 75\% of it is class 1,
+        so a model that always says ``Parkinson's'' still gets 75\% accuracy.
+  \item \textbf{No leakage.} Anything fitted to the data (min-max/z-score statistics) is
+        fitted on the 9 training folds only.
+  \item \textbf{Categorical attributes.} The NN and $k$-NN one-hot encode them (Credit: 15
+        attributes $\to$ 46 inputs). The trees split on them directly. Credit's
+        \texttt{attr11\_cat} is an integer count (0--67), so we treat it as numerical; that
+        is the only way the dataset has the 6 numerical + 9 categorical attributes the
+        assignment describes.
+\end{itemize}
+
+\subsection*{Which algorithms and why}
+
+\begin{itemize}
+  \item \textbf{Neural Network.} Digits has 64 correlated pixel inputs, and a hidden layer
+        can learn stroke-like features from them. Rice and Parkinson's are all numerical, so a
+        smooth nonlinear boundary should work. Credit and CMC test how it does when most
+        inputs are one-hot.
+  \item \textbf{Random Forest.} Handles numerical and categorical attributes without any
+        encoding or scaling, which fits Credit and CMC, and has few hyperparameters. On small
+        datasets like Parkinson's a single tree overfits easily, and averaging many trees is
+        the standard fix.
+  \item \textbf{$k$-NN.} No training and no assumption about the shape of the classes, so
+        it is a good third point of comparison. Images of the same digit have similar pixel
+        values, so it should do well on Digits. On Credit and CMC the distance has to balance
+        one-hot columns against numbers, which is what its scaling hyperparameter controls.
+\end{itemize}
+
+\subsection*{Hyperparameters tried}
+
+\begin{itemize}
+  \item \textbf{NN:} 12 settings: hidden layers [16], [32], [64], [32, 16] crossed with
+        $\lambda \in \{0, 0.1, 1, 3, 5, 10\}$. Fixed: sigmoid units, cross-entropy cost with L2
+        penalty $\frac{\lambda}{2n}\sum\theta^2$ (no penalty on bias weights), mini-batch gradient
+        descent with $\alpha = 1$, batch size 32, 300 epochs, min-max scaled inputs.
+  \item \textbf{Random Forest:} 18 settings: ntree $\in \{1, 5, 10, 25, 50, 100\}$ crossed
+        with minimum size for split $\in \{1, 10, 20\}$. Fixed: $m = \sqrt{\#\text{attributes}}$
+        candidates per node, Information Gain, numerical splits at the node mean.
+  \item \textbf{$k$-NN:} 78 settings: $k = 1, 3, \dots, 51$ crossed with no scaling / min-max
+        / z-score. Euclidean distance. The tables only show some of the $k$ values; all of
+        them are in the results folder.
+\end{itemize}
+
+In every table the best setting is in \textbf{bold}.
+
+% =====================================================================
+\section{The Hand-Written Digits Dataset}
+
+\subsection{Neural Network}
+\owner{Aviral Poddar's HW4 neural network}
+
+\begin{table}[H]\centering\small \input{tables/nn_digits} \caption{NN on Digits.}\end{table}
+
+\begin{itemize}
+  \item Wider single layers are slightly better (0.9785 F1 for [16] up to 0.9834 for [64]),
+        but these differences are within one std, so width barely matters while
+        $\lambda \le 0.1$.
+  \item Larger $\lambda$ underfits steadily: 95.9\% at $\lambda = 3$ and 92.7\% at
+        $\lambda = 10$.
+  \item \textbf{Learning curve (Fig.~\ref{fig:nn-digits}).} J on the test fold drops fast,
+        from $\approx 1.16$ at $n = 50$ to $\approx 0.38$ at $n = 300$, then keeps falling
+        slowly to $\approx 0.16$ at the full training set. It has not completely flattened,
+        so more data would still help a little.
+\end{itemize}
+
+\subsection{Random Forest}
+\owner{Aryaman Goenka's HW3 random forest}
+
+\begin{table}[H]\centering\small \input{tables/rf_digits}
+\caption{Random Forest on Digits (accuracy / macro-F1).}\end{table}
+
+\begin{itemize}
+  \item This is where the forest matters most: one tree gets 77.7\%, 10 trees 95.7\% and
+        50 trees 98.0\% (Fig.~\ref{fig:rf-digits}). Each split only looks at 8 of the 64
+        pixels, so single trees are weak, but they make different mistakes and the vote
+        cancels them out.
+  \item The curve is flat after 50 trees.
+  \item Stopping early (minimum size 10 or 20) hurts at every ntree. The classes are clean,
+        so there is no noise to protect against, and small leaves carry useful detail.
+\end{itemize}
+
+\subsection{\ec{$k$-NN (Extra Credit \#1)}}
+\owner{Soham Sinha's HW1 $k$-NN}
+
+\begin{table}[H]\centering\small \input{tables/knn_digits} \caption{$k$-NN on Digits.}\end{table}
+
+\begin{itemize}
+  \item Easiest dataset for $k$-NN: 99.0\% at $k = 3$. Accuracy drops steadily as $k$ grows,
+        because bigger neighborhoods start including similar-looking digits (3/8/9).
+  \item The pixels are all on the same 0--16 scale, so no scaling and min-max are the same.
+        z-score is worse: border pixels are almost always 0, so their std is tiny and
+        z-score blows up meaningless differences in them.
+\end{itemize}
+
+\begin{figure}[H]\centering
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{nn_learning_curve_digits}
+    \caption{NN learning curve.}\label{fig:nn-digits}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{rf_digits}
+    \caption{RF vs ntree.}\label{fig:rf-digits}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{knn_digits}
+    \caption{$k$-NN vs $k$.}\label{fig:knn-digits}\end{minipage}
+\end{figure}
+
+% =====================================================================
+\section{The Oxford Parkinson's Disease Detection Dataset}
+
+\subsection{Neural Network}
+\owner{Aviral Poddar's HW4 neural network}
+
+\begin{table}[H]\centering\small \input{tables/nn_parkinsons} \caption{NN on Parkinson's.}\end{table}
+
+\begin{itemize}
+  \item Macro-F1 is well below accuracy because of the class imbalance (147 Parkinson's vs
+        48 healthy): most of the mistakes are on the small healthy class.
+  \item Regularization hurts here. At $\lambda = 3$ the network has nearly collapsed
+        (F1 0.48), and at $\lambda = 5$ and $10$ it always predicts ``Parkinson's'': accuracy
+        0.754 (exactly 147/195), macro-F1 0.43. This is the clearest example of why we pick
+        settings by F1 and not accuracy.
+  \item With about 175 training rows the fold-to-fold std is big ($\pm 0.06$--$0.08$ F1),
+        so the top $\lambda = 0$ settings are within noise of each other.
+  \item \textbf{Learning curve (Fig.~\ref{fig:nn-park}).} Each test fold has only 20
+        examples, so the first few points are not meaningful. After that J sits around
+        0.4--0.5 until $n \approx 100$ and then falls to $\approx 0.18$ at the full training
+        set without flattening. The network is still limited by how little data there is.
+\end{itemize}
+
+\subsection{Random Forest}
+\owner{Aryaman Goenka's HW3 random forest}
+
+\begin{table}[H]\centering\small \input{tables/rf_parkinsons}
+\caption{Random Forest on Parkinson's (accuracy / macro-F1).}\end{table}
+
+\begin{itemize}
+  \item Accuracy goes from 79\% with one tree to 92\% with 100 (Fig.~\ref{fig:rf-park}).
+  \item Minimum size 1 and 10 are tied. Size 20 is worse from 25 trees on: a training fold
+        only has about 43 healthy rows, so a 20-instance limit stops the trees before they
+        can separate them.
+  \item One mistake on a 20-row test fold moves accuracy by 5 points, which is why the error
+        bars are wide.
+\end{itemize}
+
+\subsection{\ec{$k$-NN (Extra Credit \#1)}}
+\owner{Soham Sinha's HW1 $k$-NN}
+
+\begin{table}[H]\centering\small \input{tables/knn_parkinsons} \caption{$k$-NN on Parkinson's.}\end{table}
+
+\begin{itemize}
+  \item Best at $k = 1$ and worse as $k$ grows, with F1 falling much faster than accuracy:
+        with a big $k$ the healthy minority gets outvoted. At $k = 51$ accuracy is 0.795
+        (close to always predicting class 1) but macro-F1 is 0.57.
+  \item \textbf{Why $k=1$ does so well.} There are about 6 recordings per person (195 from
+        31 people) and CV splits rows, not people. So the nearest neighbor of a test
+        recording is usually another recording of the same person, which probably makes
+        this result a bit optimistic for a completely new person.
+  \item Scaling matters a lot: without it the frequency attributes ($\sim$90--590 Hz) swamp
+        the jitter attributes ($\sim$0.00001), and F1 drops to 0.81.
+\end{itemize}
+
+\begin{figure}[H]\centering
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{nn_learning_curve_parkinsons}
+    \caption{NN learning curve.}\label{fig:nn-park}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{rf_parkinsons}
+    \caption{RF vs ntree.}\label{fig:rf-park}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{knn_parkinsons}
+    \caption{$k$-NN vs $k$.}\label{fig:knn-park}\end{minipage}
+\end{figure}
+
+% =====================================================================
+\section{The Rice Grains Dataset}
+
+\subsection{Neural Network}
+\owner{Aviral Poddar's HW4 neural network}
+
+\begin{table}[H]\centering\small \input{tables/nn_rice} \caption{NN on Rice.}\end{table}
+
+\begin{itemize}
+  \item Every setting with $\lambda \le 5$ is within 0.5\% of the others. With 7 features the
+        boundary is simple, so neither capacity nor regularization matters much.
+  \item \textbf{Learning curve (Fig.~\ref{fig:nn-rice}).} J is already close to its floor at
+        $n \approx 500$ ($\approx 0.165$) and only wobbles after that. The remaining $\sim$7\%
+        error comes from the two species overlapping, not from a lack of data.
+\end{itemize}
+
+\subsection{Random Forest}
+\owner{Aryaman Goenka's HW3 random forest}
+
+\begin{table}[H]\centering\small \input{tables/rf_rice}
+\caption{Random Forest on Rice (accuracy / macro-F1).}\end{table}
+
+\begin{itemize}
+  \item The opposite of Digits: stopping early helps at every ntree. A fully grown single
+        tree gets 88.1\%, one that stops at 20 instances gets 91.1\%. A tree that splits
+        until its leaves are pure is fitting the overlap between the species.
+  \item More trees add less than 2 points (Fig.~\ref{fig:rf-rice}). With 7 attributes and 3
+        candidates per split the trees are similar to each other, so the vote has less to
+        average out.
+\end{itemize}
+
+\subsection{\ec{$k$-NN (Extra Credit \#1)}}
+\owner{Soham Sinha's HW1 $k$-NN}
+
+\begin{table}[H]\centering\small \input{tables/knn_rice} \caption{$k$-NN on Rice.}\end{table}
+
+\begin{itemize}
+  \item $k = 1$ is the worst setting (100\% training accuracy, 88.6\% test). Performance
+        climbs until $k \approx 11$--25 and then stays flat at $\sim$0.93
+        (Fig.~\ref{fig:knn-rice}); everything from $k = 11$ to 51 is within one std of the best.
+  \item Without scaling, the two area attributes ($\sim$7{,}500--19{,}000) drown out the
+        ratio attributes ($\sim$0.5--0.95) and accuracy drops to 0.886.
+  \item All three algorithms end up at about 93\%, which suggests that is what these 7
+        features allow.
+\end{itemize}
+
+\begin{figure}[H]\centering
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{nn_learning_curve_rice}
+    \caption{NN learning curve.}\label{fig:nn-rice}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{rf_rice}
+    \caption{RF vs ntree.}\label{fig:rf-rice}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{knn_rice}
+    \caption{$k$-NN vs $k$.}\label{fig:knn-rice}\end{minipage}
+\end{figure}
+
+% =====================================================================
+\section{The Credit Approval Dataset}
+
+\subsection{Neural Network}
+\owner{Aviral Poddar's HW4 neural network}
+
+\begin{table}[H]\centering\small \input{tables/nn_credit} \caption{NN on Credit Approval.}\end{table}
+
+\begin{itemize}
+  \item The only dataset where strong regularization clearly helps: F1 goes from 0.850 at
+        $\lambda = 0$ to 0.868 at $\lambda = 5$ for [32], then back down at $\lambda = 10$.
+        The widest unregularized network ([64], $\lambda = 0$) is the worst.
+  \item The reason is the input: 46 inputs, 40 of them sparse one-hot columns, and only
+        about 590 training rows, so an unregularized network can memorize rare categories.
+  \item \textbf{Learning curve (Fig.~\ref{fig:nn-credit}).} J falls smoothly from
+        $\approx 0.70$ at $n = 15$ to $\approx 0.35$ at $n \approx 300$, then flattens.
+\end{itemize}
+
+\subsection{Random Forest}
+\owner{Aryaman Goenka's HW3 random forest}
+
+\begin{table}[H]\centering\small \input{tables/rf_credit}
+\caption{Random Forest on Credit Approval (accuracy / macro-F1).}\end{table}
+
+\begin{itemize}
+  \item One fully grown tree gets 74.9\%, 50 trees get 87.6\%; most of the gain comes in the
+        first 5 trees (Fig.~\ref{fig:rf-credit}).
+  \item From 10 trees on, the three minimum sizes are within about 2 points with a std of
+        3--4 points, so that choice barely matters.
+  \item This is the one required dataset where the Random Forest is our best algorithm. It
+        is also the only one with categorical attributes, which the trees use directly while
+        the NN and $k$-NN have to one-hot encode them.
+\end{itemize}
+
+\subsection{\ec{$k$-NN (Extra Credit \#1)}}
+\owner{Soham Sinha's HW1 $k$-NN}
+
+\begin{table}[H]\centering\small \input{tables/knn_credit} \caption{$k$-NN on Credit Approval.}\end{table}
+
+\begin{itemize}
+  \item With no scaling, attr15 (up to 100{,}000) and attr14 (up to 2{,}000) decide almost
+        every distance and accuracy is only 0.69.
+  \item Min-max is best because it puts the numerical attributes on the same 0--1 range as
+        the one-hot columns. z-score turns the skewed attributes' outliers into values of 10+
+        std, which lets them dominate again.
+  \item $k = 1$ overfits (0.81); from $k = 5$ on everything is within one std of the best.
+\end{itemize}
+
+\begin{figure}[H]\centering
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{nn_learning_curve_credit}
+    \caption{NN learning curve.}\label{fig:nn-credit}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{rf_credit}
+    \caption{RF vs ntree.}\label{fig:rf-credit}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{knn_credit}
+    \caption{$k$-NN vs $k$.}\label{fig:knn-credit}\end{minipage}
+\end{figure}
+
+% =====================================================================
+\section{Summary of Results}
+
+Best setting of each algorithm on each dataset (mean over the 10 folds). The best value of
+each metric on each dataset is highlighted in gray. Extra credit rows are in red.
+
+\begin{table}[H]\centering\small
+\resizebox{\textwidth}{!}{\input{tables/summary}}
+\caption{Final results on the four required datasets.}\label{tab:summary}
+\end{table}
+
+\begin{itemize}
+  \item $k$-NN is the best on Digits, Parkinson's and Rice, and the Random Forest is the best
+        on Credit Approval. On Rice and Credit the top three are within one std of each other,
+        so those wins are not really meaningful.
+  \item The NN is never the best, but it is close on everything except Parkinson's, where 175
+        training rows are not enough for it and its F1 is about 0.13 below $k$-NN's.
+  \item Credit is the only dataset with categorical attributes, and it is the one where the
+        trees win. On the all-numerical datasets the distance-based method does best once the
+        features are scaled.
+\end{itemize}
+
+% =====================================================================
+\section{Extra Credit}
+
+\subsection{\ec{Extra Credit \#1: an additional algorithm ($k$-NN)}}
+
+Besides the two required algorithms (Aviral Poddar's NN and Aryaman Goenka's Random Forest),
+we evaluated Soham Sinha's HW1 $k$-NN on all four datasets with the same folds, 78
+hyperparameter settings per dataset and one graph per dataset. The results are in the
+``$k$-NN'' subsections of Sections 1--4 and in Table~\ref{tab:summary}.
+
+\subsection{\ec{Extra Credit \#2: a new dataset (CMC)}}
+\owner{dataset found and prepared by Soham Sinha; NN by Aviral Poddar, Random Forest by Aryaman Goenka, $k$-NN by Soham Sinha}
+
+\textbf{Dataset.} \emph{Contraceptive Method Choice} from the UCI repository, from the 1987
+National Indonesia Contraceptive Prevalence Survey. The task is to predict a married woman's
+current contraceptive method. It meets the ``challenging'' requirement because it has both
+kinds of attributes and more than two classes:
+\begin{itemize}
+  \item 1473 instances, no missing values.
+  \item 2 numerical attributes (wife's age, number of children) and 7 categorical ones
+        (both spouses' education, husband's occupation, standard of living, religion, wife
+        working, media exposure). One-hot encoding gives 24 inputs.
+  \item 3 classes: no use (629), long-term (333), short-term (511).
+\end{itemize}
+
+\begin{table}[H]\centering\small \input{tables/summary_cmc}
+\caption{Best setting of each algorithm on CMC.}\end{table}
+
+\begin{table}[H]\centering\small
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{tables/nn_cmc}}\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{tables/rf_cmc}}\end{minipage}
+\caption{NN (left) and Random Forest (right, accuracy / macro-F1) on CMC.}\end{table}
+
+\begin{table}[H]\centering\small \input{tables/knn_cmc} \caption{$k$-NN on CMC.}\end{table}
+
+\begin{figure}[H]\centering
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{nn_learning_curve_cmc}
+    \caption{NN learning curve.}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{rf_cmc}
+    \caption{RF vs ntree.}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{knn_cmc}
+    \caption{$k$-NN vs $k$.}\end{minipage}
+\end{figure}
+
+\begin{itemize}
+  \item CMC is by far the hardest dataset. Always predicting ``no use'' gives 0.427
+        accuracy, and the best we get is 0.547 ($k$-NN). The classes overlap heavily: 62
+        attribute combinations appear in the file with more than one label.
+  \item \textbf{$k$-NN} needs a big neighborhood ($k = 33$) because of the overlap. It works
+        best unscaled: then age and number of children dominate the distance, and those two
+        seem to carry most of the signal. Min-max makes them count the same as each one-hot
+        column and is clearly worse.
+  \item \textbf{NN.} Any regularization lowers F1. At $\lambda = 1$ accuracy goes up slightly
+        but F1 drops because the network leans towards the largest class (recall for ``no
+        use'' goes from 0.60 to 0.71, for ``long-term'' from 0.41 to 0.33). The learning curve
+        is still going down at the full training set, so more data would help.
+  \item \textbf{Random Forest.} Like on Rice, stopping early helps (min. size 20) and more
+        than 25 trees adds nothing. The limit is the data, not the variance of the trees.
+\end{itemize}
+
+\subsection{\ec{Extra Credit \#3: ensemble of NN, Random Forest and $k$-NN}}
+\owner{ensemble code by Aviral Poddar, using Aviral Poddar's NN, Aryaman Goenka's Random Forest and Soham Sinha's $k$-NN}
+
+\textbf{What we did.}
+\begin{itemize}
+  \item For each training fold, each of the three members is trained on its own bootstrap
+        sample of that fold (as described in class), with min-max scaling fitted on that
+        bootstrap.
+  \item The ensemble predicts by majority vote. If all three disagree (only possible on
+        Digits) we take the NN's vote.
+  \item Each member uses its best setting from Sections 1--4 (for $k$-NN, the best $k$ under
+        min-max scaling, since the ensemble scales everything the same way).
+  \item Same 10 folds as everything else.
+\end{itemize}
+
+\begin{table}[H]\centering\small \input{tables/ensemble}
+\caption{Ensemble and its members (accuracy / macro-F1). The members are trained on
+bootstraps, so they are a bit weaker than in Sections 1--4.}\end{table}
+
+\begin{itemize}
+  \item The ensemble is only the best of the four on Credit, and only by about 0.002 F1. On
+        the other datasets it lands between its best and worst member.
+  \item On Digits and Parkinson's, $k$-NN is clearly the strongest member, and the other two
+        sometimes outvote it when they are both wrong. On Parkinson's the NN member is much
+        weaker (0.81 F1), which hurts the most.
+  \item On Rice all three members are within 0.005 of each other and make mostly the same
+        mistakes (the overlapping grains), so voting can't fix much.
+  \item On Credit the members' errors are less correlated ($k$-NN is worse but wrong on
+        different rows), which is when majority voting actually helps.
+  \item Compared to the full-data algorithms, the ensemble never beats the best one. Part of
+        this is the bootstrap: each member only sees $\sim$63\% unique training rows. For
+        these datasets a simple vote over three different algorithms was not worth it;
+        weighted voting or members with closer accuracy would probably do better.
+\end{itemize}
+
+\subsection{\ec{Extra Credit \#4: Extra Trees (a Random Forest variant)}}
+\owner{Aryaman Goenka, built on his HW3 decision tree / random forest}
+
+\textbf{What we did.} Extra Trees (extremely randomized trees, Geurts, Ernst and Wehenkel,
+2006) changes two things in the Random Forest:
+\begin{enumerate}
+  \item \textbf{Random thresholds.} For each of the $m$ candidate attributes, the threshold is
+        drawn uniformly between the smallest and largest value of that attribute in the node,
+        instead of using the mean. The node still picks the candidate with the highest
+        Information Gain. Categorical attributes are split by value as before.
+  \item \textbf{No bootstrap.} Every tree sees the whole training set; the random thresholds
+        alone make the trees different.
+\end{enumerate}
+The idea is to trade a bit more bias per tree for less correlated trees. We used the same 18
+settings, folds and selection rule as the Random Forest.
+
+\begin{table}[H]\centering\small
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{tables/et_digits}}\par Digits\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{tables/et_parkinsons}}\par Parkinson's\end{minipage}
+\medskip
+
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{tables/et_rice}}\par Rice\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{tables/et_credit}}\par Credit Approval\end{minipage}
+\caption{Extra Trees (accuracy / macro-F1).}\end{table}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.24\textwidth]{et_digits}\hfill
+  \includegraphics[width=0.24\textwidth]{et_parkinsons}\hfill
+  \includegraphics[width=0.24\textwidth]{et_rice}\hfill
+  \includegraphics[width=0.24\textwidth]{et_credit}
+  \caption{Extra Trees vs ntree: Digits, Parkinson's, Rice, Credit.}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Digits and Parkinson's:} Extra Trees is ahead of the Random Forest at every
+        ntree with fully grown trees (best: 0.9828 vs 0.9795 on Digits, 0.9123 vs 0.8881 F1 on
+        Parkinson's), with lower std. The gaps are within one std, so it is a consistent
+        tendency rather than a proven difference.
+  \item Single trees are better too (Parkinson's 86.1\% vs 79.4\%). A likely reason is the
+        missing bootstrap: leaving out a third of a 175-row training set costs more than
+        random thresholds do.
+  \item \textbf{Rice:} no difference; the overlap between species limits both.
+  \item \textbf{Credit:} the Random Forest is ahead by 1.4 points (inside one std). 9 of the
+        15 attributes are categorical and get split the same way in every tree, and without
+        the bootstrap there is little else to make the trees differ.
+\end{itemize}
+
+% =====================================================================
+\appendix
+\section{Who did what}
+
+\begin{itemize}
+  \item \textbf{Aviral Poddar:} Neural Network (his HW4 code) on all five datasets, the NN
+        learning curves, and the \ec{EC3 ensemble}.
+  \item \textbf{Aryaman Goenka:} Random Forest (his HW3 code) on all five datasets, and
+        \ec{EC4 Extra Trees}.
+  \item \textbf{Soham Sinha:} \ec{EC1 $k$-NN} (his HW1 code) on all five datasets, and found
+        and prepared the \ec{EC2 CMC dataset}.
+  \item Everyone: the shared folds and metrics, checking each other's code, and this report.
+\end{itemize}
+
+\section{Code and how to run it}
+
+It only needs Python 3 with \texttt{numpy} and \texttt{matplotlib}. Run from the
+root folder:
+
+{\small
+\begin{verbatim}
+python person_a/experiments/run_neural_network.py  # NN (~4 min)
+python person_b/experiments/run_random_forest.py   # RF (~1.5 min)
+python person_b/experiments/run_extra_trees.py     # EC4 (~1.5 min)
+python person_c/experiments/run_knn.py             # EC1 (~1.5 min)
+python person_a/experiments/run_ensemble.py        # EC3, after the NN
+python report/make_tables.py                       # report tables
+\end{verbatim}}
+
+Every script uses the same stratified 10-fold split (seed 589), so the results are
+reproducible. Fold-level results are written to the metrics folder inside each person's results folder, and
+graphs to the figures folder next to it. Every number in this report is generated from those files by
+the \texttt{make\_tables.py} script in the \texttt{report} folder.
+
+\end{document}
